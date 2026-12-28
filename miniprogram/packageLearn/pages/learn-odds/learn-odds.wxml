@@ -1,40 +1,86 @@
-<view class="container">
-  <view class="card">
-    <view class="title">我的手牌</view>
-    <view class="card-row">
-      <view class="card-slot {{myCards[0] ? 'filled' : ''}}" bindtap="onPickCard" data-slot="my" data-idx="0">
-        <text wx:if="{{myCards[0]}}">{{myCards[0]}}</text>
-        <text wx:else class="text-sub">选牌</text>
+<view class="container odds-page">
+  <view class="card preset-card">
+    <view class="title-row">
+      <view class="title">经典对决速算</view>
+      <text class="optional-tag">点击直接带入并计算</text>
+    </view>
+    <view class="preset-list">
+      <view
+        wx:for="{{presets}}"
+        wx:key="key"
+        class="preset-chip {{activePreset === item.key ? 'active' : ''}}"
+        data-key="{{item.key}}"
+        bindtap="onApplyPreset"
+      >{{item.label}}</view>
+    </view>
+    <view class="preset-desc" wx:if="{{presetDesc}}">{{presetDesc}}</view>
+  </view>
+
+  <view class="card result-card" wx:if="{{result}}">
+    <view class="result-head">
+      <text class="title" style="margin-bottom:0;">模拟结果</text>
+      <text class="optional-tag">{{simCount}} 次蒙特卡洛抽样</text>
+    </view>
+    <view class="result-row">
+      <view class="result-item">
+        <view class="result-num text-success">{{result.winRate}}%</view>
+        <view class="text-sub">我方胜率</view>
       </view>
-      <view class="card-slot {{myCards[1] ? 'filled' : ''}}" bindtap="onPickCard" data-slot="my" data-idx="1">
-        <text wx:if="{{myCards[1]}}">{{myCards[1]}}</text>
-        <text wx:else class="text-sub">选牌</text>
+      <view class="result-item">
+        <view class="result-num text-gold">{{result.tieRate}}%</view>
+        <view class="text-sub">平分底池</view>
+      </view>
+      <view class="result-item">
+        <view class="result-num text-danger">{{result.loseRate}}%</view>
+        <view class="text-sub">对手胜率</view>
       </view>
     </view>
   </view>
 
   <view class="card">
-    <view class="title">公共牌</view>
+    <view class="title-row">
+      <view class="title">我的手牌</view>
+      <text class="optional-tag">选完第 1 张自动跳第 2 张</text>
+    </view>
     <view class="card-row">
-      <view class="card-slot {{board[0] ? 'filled' : ''}}" bindtap="onPickCard" data-slot="board" data-idx="0">
-        <text wx:if="{{board[0]}}">{{board[0]}}</text>
-        <text wx:else class="text-sub">翻牌</text>
+      <view
+        class="card-slot {{myCards[0] ? 'filled' : ''}} {{redMap[myCards[0]] ? 'is-red' : ''}} {{showPicker && pickerSlot === 'my' && pickerIdx === 0 ? 'picking' : ''}}"
+        bindtap="onPickCard"
+        data-slot="my"
+        data-idx="0"
+      >
+        <text wx:if="{{myCards[0]}}">{{myCards[0]}}</text>
+        <text wx:else class="slot-placeholder">选牌</text>
       </view>
-      <view class="card-slot {{board[1] ? 'filled' : ''}}" bindtap="onPickCard" data-slot="board" data-idx="1">
-        <text wx:if="{{board[1]}}">{{board[1]}}</text>
-        <text wx:else class="text-sub">翻牌</text>
+      <view
+        class="card-slot {{myCards[1] ? 'filled' : ''}} {{redMap[myCards[1]] ? 'is-red' : ''}} {{showPicker && pickerSlot === 'my' && pickerIdx === 1 ? 'picking' : ''}}"
+        bindtap="onPickCard"
+        data-slot="my"
+        data-idx="1"
+      >
+        <text wx:if="{{myCards[1]}}">{{myCards[1]}}</text>
+        <text wx:else class="slot-placeholder">选牌</text>
       </view>
-      <view class="card-slot {{board[2] ? 'filled' : ''}}" bindtap="onPickCard" data-slot="board" data-idx="2">
-        <text wx:if="{{board[2]}}">{{board[2]}}</text>
-        <text wx:else class="text-sub">翻牌</text>
-      </view>
-      <view class="card-slot {{board[3] ? 'filled' : ''}}" bindtap="onPickCard" data-slot="board" data-idx="3">
-        <text wx:if="{{board[3]}}">{{board[3]}}</text>
-        <text wx:else class="text-sub">转牌</text>
-      </view>
-      <view class="card-slot {{board[4] ? 'filled' : ''}}" bindtap="onPickCard" data-slot="board" data-idx="4">
-        <text wx:if="{{board[4]}}">{{board[4]}}</text>
-        <text wx:else class="text-sub">河牌</text>
+    </view>
+  </view>
+
+  <view class="card">
+    <view class="title-row">
+      <view class="title">公共牌</view>
+      <text class="optional-tag">翻牌支持三张连选</text>
+      <view class="clear-link" wx:if="{{board[0] || board[1] || board[2] || board[3] || board[4]}}" bindtap="onClearBoard">清空</view>
+    </view>
+    <view class="card-row board-row">
+      <view
+        wx:for="{{board}}"
+        wx:key="index"
+        class="card-slot board-slot {{item ? 'filled' : ''}} {{redMap[item] ? 'is-red' : ''}} {{showPicker && pickerSlot === 'board' && pickerIdx === index ? 'picking' : ''}}"
+        bindtap="onPickCard"
+        data-slot="board"
+        data-idx="{{index}}"
+      >
+        <text wx:if="{{item}}">{{item}}</text>
+        <text wx:else class="slot-placeholder">{{index < 3 ? '翻牌' : index === 3 ? '转牌' : '河牌'}}</text>
       </view>
     </view>
   </view>
@@ -42,69 +88,68 @@
   <view class="card">
     <view class="title-row">
       <view class="title">对手手牌</view>
-      <text class="optional-tag">可选，已知时更精准</text>
+      <text class="optional-tag">可选，不填则按随机手牌模拟</text>
+      <view class="clear-link" wx:if="{{oppCards[0] || oppCards[1]}}" bindtap="onClearOpp">清空</view>
     </view>
     <view class="card-row">
-      <view class="card-slot {{oppCards[0] ? 'filled opp' : 'opp'}}" bindtap="onPickCard" data-slot="opp" data-idx="0">
+      <view
+        class="card-slot opp {{oppCards[0] ? 'filled' : ''}} {{redMap[oppCards[0]] ? 'is-red' : ''}} {{showPicker && pickerSlot === 'opp' && pickerIdx === 0 ? 'picking' : ''}}"
+        bindtap="onPickCard"
+        data-slot="opp"
+        data-idx="0"
+      >
         <text wx:if="{{oppCards[0]}}">{{oppCards[0]}}</text>
-        <text wx:else class="text-sub">选牌</text>
+        <text wx:else class="slot-placeholder">选牌</text>
       </view>
-      <view class="card-slot {{oppCards[1] ? 'filled opp' : 'opp'}}" bindtap="onPickCard" data-slot="opp" data-idx="1">
+      <view
+        class="card-slot opp {{oppCards[1] ? 'filled' : ''}} {{redMap[oppCards[1]] ? 'is-red' : ''}} {{showPicker && pickerSlot === 'opp' && pickerIdx === 1 ? 'picking' : ''}}"
+        bindtap="onPickCard"
+        data-slot="opp"
+        data-idx="1"
+      >
         <text wx:if="{{oppCards[1]}}">{{oppCards[1]}}</text>
-        <text wx:else class="text-sub">选牌</text>
-      </view>
-      <view class="clear-opp" wx:if="{{oppCards[0] || oppCards[1]}}" bindtap="onReset" data-target="opp">
-        <text class="text-sub" style="font-size:22rpx;">清除</text>
+        <text wx:else class="slot-placeholder">选牌</text>
       </view>
     </view>
   </view>
 
   <view class="card">
-    <view class="title">对手数量（含已知对手）</view>
+    <view class="title">对手人数（含已知对手）</view>
     <view class="opp-row">
-      <view class="opp-btn {{opponents === 1 ? 'active' : ''}}" bindtap="onOppChange" data-n="1">1</view>
-      <view class="opp-btn {{opponents === 2 ? 'active' : ''}}" bindtap="onOppChange" data-n="2">2</view>
-      <view class="opp-btn {{opponents === 3 ? 'active' : ''}}" bindtap="onOppChange" data-n="3">3</view>
-      <view class="opp-btn {{opponents === 4 ? 'active' : ''}}" bindtap="onOppChange" data-n="4">4</view>
-      <view class="opp-btn {{opponents === 5 ? 'active' : ''}}" bindtap="onOppChange" data-n="5">5</view>
-      <view class="opp-btn {{opponents === 6 ? 'active' : ''}}" bindtap="onOppChange" data-n="6">6</view>
-      <view class="opp-btn {{opponents === 7 ? 'active' : ''}}" bindtap="onOppChange" data-n="7">7</view>
-      <view class="opp-btn {{opponents === 8 ? 'active' : ''}}" bindtap="onOppChange" data-n="8">8</view>
+      <view
+        class="opp-btn {{opponents === item ? 'active' : ''}}"
+        wx:for="{{[1, 2, 3, 4, 5, 6, 7, 8]}}"
+        wx:key="*this"
+        bindtap="onOppChange"
+        data-n="{{item}}"
+      >{{item}}</view>
     </view>
   </view>
 
   <view class="actions">
     <button class="btn btn--primary btn--block" bindtap="onCalc" disabled="{{!canCalc}}">计算胜率</button>
-    <button class="btn btn--ghost btn--block" bindtap="onReset" style="margin-top:16rpx;">重置</button>
-  </view>
-
-  <view class="card result-card" wx:if="{{result}}">
-    <view class="title">模拟结果（{{simCount}} 次）</view>
-    <view class="result-row">
-      <view class="result-item">
-        <view class="result-num text-success">{{result.winRate}}%</view>
-        <view class="text-sub">胜率</view>
-      </view>
-      <view class="result-item">
-        <view class="result-num text-gold">{{result.tieRate}}%</view>
-        <view class="text-sub">平局</view>
-      </view>
-      <view class="result-item">
-        <view class="result-num text-danger">{{result.loseRate}}%</view>
-        <view class="text-sub">败率</view>
-      </view>
-    </view>
+    <button class="btn btn--ghost btn--block" bindtap="onReset" style="margin-top:16rpx;">全部重置</button>
   </view>
 
   <view class="picker-mask" wx:if="{{showPicker}}" bindtap="onClosePicker">
-    <view class="picker-sheet" catchtap>
-      <view class="picker-title">选择一张牌</view>
+    <view class="picker-sheet" catchtap="noop">
+      <view class="picker-head">
+        <view class="picker-clear" wx:if="{{pickerCurrentCard}}" bindtap="onClearCurrentSlot">清空此位</view>
+        <view class="picker-clear-placeholder" wx:else></view>
+        <view class="picker-title">{{pickerTitle}}</view>
+        <view class="picker-done" bindtap="onClosePicker">完成</view>
+      </view>
       <view class="suit-section" wx:for="{{suits}}" wx:key="s" wx:for-item="suit">
         <view class="suit-label {{suit.s === '♥' || suit.s === '♦' ? 'red' : ''}}">{{suit.s}}</view>
         <view class="rank-grid">
-          <view class="rank-btn {{usedMap[rank + suit.s] ? 'disabled' : ''}}"
-            wx:for="{{ranks}}" wx:for-item="rank" wx:key="*this"
-            data-card="{{rank}}{{suit.s}}" bindtap="onSelectCard">{{rank}}</view>
+          <view
+            class="rank-btn {{usedMap[rank + suit.s] && pickerCurrentCard !== (rank + suit.s) ? 'disabled' : ''}} {{pickerCurrentCard === (rank + suit.s) ? 'selected' : ''}}"
+            wx:for="{{ranks}}"
+            wx:for-item="rank"
+            wx:key="*this"
+            data-card="{{rank}}{{suit.s}}"
+            bindtap="onSelectCard"
+          >{{rank}}</view>
         </view>
       </view>
     </view>

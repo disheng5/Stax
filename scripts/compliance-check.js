@@ -6,6 +6,7 @@ const path = require('path')
 const BLACKLIST = [
   '赌博',
   '赢钱',
+  '送钱',
   '赌资',
   '虚拟筹码买卖',
   '算卦',
@@ -32,7 +33,8 @@ const ALLOW = [
   { file: 'miniprogram/app.js', contexts: ['严禁用于任何形式的赌博活动'] },
   { file: 'miniprogram/packageLearn/pages/about/about.wxml', contexts: ['严禁用于任何形式的赌博活动'] },
   { file: 'tests/game-name.test.js', contexts: ['今晚赢钱'] },
-  { file: 'tests/daily-word.test.js', contexts: ["'大吉'", "'大凶'", "'算卦'", "'占卜'", "'财运'", "'牌运'"] }
+  { file: 'tests/daily-word.test.js', contexts: ["'大吉'", "'大凶'", "'算卦'", "'占卜'", "'财运'", "'牌运'"] },
+  { file: 'tests/learn-tools.test.js', contexts: ['送钱|赢钱'] }
 ]
 
 function walk(dir, acc = []) {

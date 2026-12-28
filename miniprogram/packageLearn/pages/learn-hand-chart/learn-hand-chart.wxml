@@ -1,42 +1,116 @@
-<view class="container">
-  <view class="card filter-card">
-    <view class="filter-row">
-      <text class="filter-label">人数</text>
-      <view class="filter-options">
-        <view class="filter-btn {{playerCount === item ? 'active' : ''}}" wx:for="{{playerCounts}}" wx:key="*this"
-          data-n="{{item}}" bindtap="onPlayerCountChange">{{item}}</view>
-      </view>
-    </view>
-    <view class="filter-row">
-      <text class="filter-label">位置</text>
-      <view class="filter-options">
-        <view class="filter-btn pos-btn {{position === item ? 'active' : ''}}" wx:for="{{positions}}" wx:key="*this"
-          data-pos="{{item}}" bindtap="onPositionChange">{{item}}</view>
-      </view>
-    </view>
+<view class="container chart-page">
+  <view class="mode-tabs">
+    <view class="mode-tab {{tab === 'matrix' ? 'active' : ''}}" data-tab="matrix" bindtap="onTabChange">13×13 开池范围</view>
+    <view class="mode-tab {{tab === 'guide' ? 'active' : ''}}" data-tab="guide" bindtap="onTabChange">3-Bet 与常见胜率</view>
   </view>
 
-  <view class="legend">
-    <view class="legend-item" wx:for="{{legend}}" wx:key="tier">
-      <view class="dot {{item.tier}}"></view>
-      <text class="legend-label">{{item.label}}</text>
+  <block wx:if="{{tab === 'matrix'}}">
+    <view class="card filter-card">
+      <view class="filter-row">
+        <text class="filter-label">人数</text>
+        <view class="filter-options">
+          <view
+            class="filter-btn {{playerCount === item ? 'active' : ''}}"
+            wx:for="{{playerCounts}}"
+            wx:key="*this"
+            data-n="{{item}}"
+            bindtap="onPlayerCountChange"
+          >{{item}}人</view>
+        </view>
+      </view>
+      <view class="filter-row">
+        <text class="filter-label">位置</text>
+        <view class="filter-options">
+          <view
+            class="filter-btn pos-btn {{position === item ? 'active' : ''}}"
+            wx:for="{{positions}}"
+            wx:key="*this"
+            data-pos="{{item}}"
+            bindtap="onPositionChange"
+          >{{item}}</view>
+        </view>
+      </view>
+      <view class="pos-summary">
+        <text class="pos-desc">{{posDesc}}</text>
+        <text class="pos-ratio">建议入池约 {{openRatio}}%</text>
+      </view>
     </view>
-  </view>
 
-  <view class="grid">
-    <block wx:for="{{matrix}}" wx:for-item="row" wx:for-index="ri" wx:key="ri">
-      <view class="cell {{cell.tier}}" wx:for="{{row}}" wx:for-item="cell" wx:for-index="ci" wx:key="ci"
-        data-ri="{{ri}}" data-ci="{{ci}}" bindtap="onCellTap">{{cell.hand}}</view>
-    </block>
-  </view>
-  <view class="text-sub" wx:if="{{loading}}" style="text-align:center;padding:32rpx;">加载中…</view>
+    <view class="legend">
+      <view class="legend-item" wx:for="{{legend}}" wx:key="tier">
+        <view class="dot {{item.tier}}"></view>
+        <text class="legend-label">{{item.label}}</text>
+      </view>
+    </view>
+
+    <view class="grid-hint">对角线为口袋对 · 右上 s 为同花 · 左下 o 为杂色（点击格子看详解）</view>
+
+    <view class="grid">
+      <block wx:for="{{matrix}}" wx:for-item="row" wx:for-index="ri" wx:key="ri">
+        <view
+          class="cell {{cell.tier}}"
+          wx:for="{{row}}"
+          wx:for-item="cell"
+          wx:for-index="ci"
+          wx:key="ci"
+          data-ri="{{ri}}"
+          data-ci="{{ci}}"
+          bindtap="onCellTap"
+        >{{cell.hand}}</view>
+      </block>
+    </view>
+
+    <view class="card rule-banner">
+      <view class="rb-title">起手过筛三标尺（至少占一，三无散牌果断弃）</view>
+      <view class="rb-body">
+        <text class="rb-tag">高牌压制</text>双大牌强踢脚 ·
+        <text class="rb-tag">造坚果力</text>对子博暗三 / 同花 A ·
+        <text class="rb-tag">同花相连</text>花顺双抽
+      </view>
+    </view>
+  </block>
+
+  <block wx:else>
+    <view class="card guide-card">
+      <view class="guide-header">
+        <text class="guide-title">面对加注与 3-Bet 纪律</text>
+        <text class="guide-sub">位置与范围浓缩</text>
+      </view>
+      <view class="rule-item" wx:for="{{defenseRules}}" wx:key="tag">
+        <view class="rule-top">
+          <text class="rule-name">{{item.tag}}</text>
+          <text class="rule-badge">{{item.action}}</text>
+        </view>
+        <view class="rule-desc">{{item.desc}}</view>
+      </view>
+    </view>
+
+    <view class="card guide-card">
+      <view class="guide-header">
+        <text class="guide-title">翻前单挑常见胜率速记</text>
+        <text class="guide-sub">五组基准对决</text>
+      </view>
+      <view class="eq-item" wx:for="{{equityNotes}}" wx:key="title">
+        <view class="eq-top">
+          <view class="eq-left">
+            <text class="eq-title">{{item.title}}</text>
+            <text class="eq-sample">{{item.sample}}</text>
+          </view>
+          <text class="eq-ratio">{{item.ratio}}</text>
+        </view>
+        <view class="eq-note">{{item.note}}</view>
+      </view>
+    </view>
+  </block>
 
   <view class="popup" wx:if="{{picked}}" bindtap="onClosePicked">
-    <view class="popup-card" catchtap>
+    <view class="popup-card" catchtap="noop">
+      <view class="popup-eyebrow">{{position}} · {{picked.posHint}}</view>
       <view class="popup-hand">{{picked.hand}}</view>
       <view class="popup-tier tier-{{picked.tier}}">{{picked.tierLabel}}</view>
-      <view class="popup-advice text-sub">{{picked.advice}}</view>
-      <button class="btn btn--ghost" style="margin-top:24rpx;" bindtap="onClosePicked">知道了</button>
+      <view class="popup-feature">{{picked.feature}}</view>
+      <view class="popup-advice">{{picked.advice}}</view>
+      <button class="btn btn--ghost popup-close-btn" bindtap="onClosePicked">知道了</button>
     </view>
   </view>
 </view>

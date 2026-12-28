@@ -1,37 +1,397 @@
-.filter-card { padding: 20rpx 24rpx; margin-bottom: 16rpx; }
-.filter-row { display: flex; align-items: center; gap: 12rpx; margin-bottom: 12rpx; }
-.filter-row:last-child { margin-bottom: 0; }
-.filter-label { font-size: 24rpx; color: var(--text-sub); width: 64rpx; flex-shrink: 0; }
-.filter-options { display: flex; flex-wrap: wrap; gap: 8rpx; }
-.filter-btn { padding: 8rpx 18rpx; border-radius: 24rpx; font-size: 22rpx; background: var(--border); color: var(--text-sub); }
-.filter-btn.active { background: var(--table-green); color: #fff; }
-.pos-btn { font-weight: 600; font-size: 20rpx; }
+.chart-page {
+  padding-bottom: 48rpx;
+}
 
-.legend { display: flex; align-items: center; gap: 20rpx; flex-wrap: wrap; margin-bottom: 16rpx; font-size: 22rpx; }
-.legend-item { display: flex; align-items: center; gap: 8rpx; }
-.dot { width: 16rpx; height: 16rpx; border-radius: 3rpx; flex-shrink: 0; }
-.dot.premium  { background: #c8102e; }
-.dot.strong   { background: #c9a961; }
-.dot.playable { background: #2B6CB0; }
-.dot.marginal { background: #999; }
-.dot.trash    { background: #ccc; }
-.legend-label { font-size: 22rpx; color: var(--text-sub); }
+.mode-tabs {
+  display: flex;
+  background: #E8EEF5;
+  border-radius: var(--radius-md);
+  padding: 6rpx;
+  margin-bottom: 20rpx;
+  gap: 6rpx;
+}
 
-.grid { display: grid; grid-template-columns: repeat(13, 1fr); gap: 2rpx; }
-.cell { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; font-size: 17rpx; font-weight: 500; border-radius: 4rpx; }
-.cell.premium  { background: #c8102e; color: #fff; }
-.cell.strong   { background: #c9a961; color: #fff; }
-.cell.playable { background: #2B6CB0; color: #fff; }
-.cell.marginal { background: #999; color: #fff; }
-.cell.trash    { background: #eee; color: #aaa; }
+.mode-tab {
+  flex: 1;
+  text-align: center;
+  padding: 14rpx 0;
+  font-size: 25rpx;
+  font-weight: 600;
+  color: #55657E;
+  border-radius: 12rpx;
+}
 
-.popup { position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 100; }
-.popup-card { background: var(--card); border-radius: var(--radius-lg); padding: 48rpx 36rpx; width: 72vw; text-align: center; }
-.popup-hand { font-size: 64rpx; font-weight: 700; color: var(--text); margin-bottom: 16rpx; }
-.popup-tier { display: inline-block; padding: 6rpx 28rpx; border-radius: 20rpx; font-size: 24rpx; color: #fff; font-weight: 600; margin-bottom: 20rpx; }
-.tier-premium  { background: #c8102e; }
-.tier-strong   { background: #c9a961; }
-.tier-playable { background: #2B6CB0; }
-.tier-marginal { background: #999; }
-.tier-trash    { background: #aaa; }
-.popup-advice { font-size: 26rpx; line-height: 1.7; color: var(--text-sub); }
+.mode-tab.active {
+  background: #FFFFFF;
+  color: #15315B;
+  box-shadow: 0 2rpx 8rpx rgba(21, 49, 91, 0.08);
+}
+
+.filter-card {
+  padding: 22rpx 24rpx 18rpx;
+  margin-bottom: 16rpx;
+}
+
+.filter-row {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  margin-bottom: 14rpx;
+}
+
+.filter-label {
+  font-size: 23rpx;
+  color: var(--text-sub);
+  width: 56rpx;
+  flex-shrink: 0;
+}
+
+.filter-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8rpx;
+}
+
+.filter-btn {
+  padding: 8rpx 16rpx;
+  border-radius: 24rpx;
+  font-size: 22rpx;
+  background: #EDF2F7;
+  color: #4A5568;
+}
+
+.filter-btn.active {
+  background: #1A3A5C;
+  color: #FFFFFF;
+  font-weight: 600;
+}
+
+.pos-btn {
+  font-weight: 600;
+  font-size: 21rpx;
+}
+
+.pos-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 14rpx;
+  margin-top: 4rpx;
+  border-top: 1rpx solid var(--border);
+  font-size: 22rpx;
+}
+
+.pos-desc {
+  color: #1A3A5C;
+  font-weight: 600;
+}
+
+.pos-ratio {
+  color: #8F6D24;
+  font-weight: 600;
+}
+
+.legend {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12rpx;
+  margin-bottom: 10rpx;
+  padding: 0 4rpx;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 6rpx;
+}
+
+.dot {
+  width: 16rpx;
+  height: 16rpx;
+  border-radius: 3rpx;
+  flex-shrink: 0;
+}
+
+/* 蓝墨牌谱五色分级：朱砂印红 -> 深蓝墨 -> 晴海蓝 -> 雅金褐 -> 浅灰底 */
+.dot.premium,
+.cell.premium,
+.tier-premium {
+  background: #B63A2E;
+  color: #FFFFFF;
+}
+
+.dot.strong,
+.cell.strong,
+.tier-strong {
+  background: #1A3A5C;
+  color: #FFFFFF;
+}
+
+.dot.playable,
+.cell.playable,
+.tier-playable {
+  background: #2B6CB0;
+  color: #FFFFFF;
+}
+
+.dot.marginal,
+.cell.marginal,
+.tier-marginal {
+  background: #B5944B;
+  color: #FFFFFF;
+}
+
+.dot.trash {
+  background: #E2E8F0;
+}
+
+.cell.trash {
+  background: #EDF1F6;
+  color: #9AA5B4;
+}
+
+.tier-trash {
+  background: #8C98A9;
+  color: #FFFFFF;
+}
+
+.legend-label {
+  font-size: 21rpx;
+  color: var(--text-sub);
+}
+
+.grid-hint {
+  font-size: 20rpx;
+  color: #8896A8;
+  margin: 0 4rpx 12rpx;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(13, 1fr);
+  gap: 3rpx;
+  margin-bottom: 20rpx;
+}
+
+.cell {
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 17rpx;
+  font-weight: 600;
+  border-radius: 4rpx;
+}
+
+.rule-banner {
+  background: #FDFBF6;
+  border: 1rpx solid rgba(201, 169, 97, 0.55);
+  padding: 22rpx 24rpx;
+  margin-bottom: 0;
+}
+
+.rb-title {
+  font-size: 24rpx;
+  font-weight: 700;
+  color: #1A3A5C;
+  margin-bottom: 10rpx;
+}
+
+.rb-body {
+  font-size: 22rpx;
+  color: #555E6D;
+  line-height: 1.7;
+}
+
+.rb-tag {
+  display: inline-block;
+  font-size: 20rpx;
+  font-weight: 700;
+  color: #1A3A5C;
+  background: rgba(26, 58, 92, 0.08);
+  border: 1rpx solid rgba(26, 58, 92, 0.25);
+  border-radius: 6rpx;
+  padding: 1rpx 10rpx;
+  margin-right: 6rpx;
+}
+
+/* 3-Bet 与常见胜率速查 */
+.guide-card {
+  padding: 26rpx 28rpx;
+}
+
+.guide-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding-bottom: 14rpx;
+  margin-bottom: 14rpx;
+  border-bottom: 2rpx solid #1A3A5C;
+}
+
+.guide-title {
+  font-size: 29rpx;
+  font-weight: 700;
+  color: #1A3A5C;
+}
+
+.guide-sub {
+  font-size: 21rpx;
+  color: #8896A8;
+}
+
+.rule-item {
+  padding: 16rpx 0;
+  border-bottom: 1rpx solid var(--border);
+}
+
+.rule-item:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.rule-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12rpx;
+  margin-bottom: 8rpx;
+}
+
+.rule-name {
+  font-size: 25rpx;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.rule-badge {
+  font-size: 21rpx;
+  font-weight: 600;
+  color: #B63A2E;
+  background: rgba(182, 58, 46, 0.08);
+  border: 1rpx solid rgba(182, 58, 46, 0.28);
+  padding: 2rpx 14rpx;
+  border-radius: 8rpx;
+  flex-shrink: 0;
+}
+
+.rule-desc {
+  font-size: 23rpx;
+  color: var(--text-sub);
+  line-height: 1.6;
+}
+
+.eq-item {
+  padding: 16rpx 0;
+  border-bottom: 1rpx solid var(--border);
+}
+
+.eq-item:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.eq-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6rpx;
+}
+
+.eq-left {
+  display: flex;
+  flex-direction: column;
+  gap: 2rpx;
+}
+
+.eq-title {
+  font-size: 26rpx;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.eq-sample {
+  font-size: 21rpx;
+  color: #718096;
+}
+
+.eq-ratio {
+  font-size: 30rpx;
+  font-weight: 800;
+  color: #1A3A5C;
+  font-family: serif;
+}
+
+.eq-note {
+  font-size: 22rpx;
+  color: var(--text-sub);
+  line-height: 1.55;
+}
+
+/* 手牌详情弹框 */
+.popup {
+  position: fixed;
+  inset: 0;
+  background: rgba(16, 30, 48, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  padding: 32rpx;
+  box-sizing: border-box;
+}
+
+.popup-card {
+  background: #FDFBF6;
+  border: 2rpx solid #C9A961;
+  border-radius: var(--radius-lg);
+  padding: 40rpx 36rpx 36rpx;
+  width: 76vw;
+  max-width: 600rpx;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+.popup-eyebrow {
+  font-size: 21rpx;
+  color: #8F6D24;
+  margin-bottom: 10rpx;
+}
+
+.popup-hand {
+  font-size: 64rpx;
+  font-weight: 800;
+  color: #1A3A5C;
+  line-height: 1.15;
+  margin-bottom: 14rpx;
+}
+
+.popup-tier {
+  display: inline-block;
+  padding: 6rpx 26rpx;
+  border-radius: 20rpx;
+  font-size: 23rpx;
+  font-weight: 600;
+  margin-bottom: 14rpx;
+}
+
+.popup-feature {
+  font-size: 22rpx;
+  color: #7A6E5A;
+  margin-bottom: 16rpx;
+}
+
+.popup-advice {
+  font-size: 25rpx;
+  line-height: 1.7;
+  color: #3D4450;
+  text-align: left;
+}
+
+.popup-close-btn {
+  margin-top: 28rpx;
+  height: 74rpx;
+  font-size: 26rpx;
+}

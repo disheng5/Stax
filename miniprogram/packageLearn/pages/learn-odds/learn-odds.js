@@ -1,129 +1,259 @@
-// pages/learn-odds/learn-odds.js — 概率计算器（蒙特卡洛模拟）
+// pages/learn-odds/learn-odds.js — 概率计算器（连续选牌 + 经典牌局速算 + 高速蒙特卡洛模拟）
 const RANKS = ['2', '3', '4', '5', '6', '7', '8', '9', 'T', 'J', 'Q', 'K', 'A']
 const SUITS = ['♠', '♥', '♦', '♣']
 const SIM_COUNT = 10000
 
-function buildDeck(exclude) {
-  const deck = []
-  for (const s of SUITS)
-    for (const r of RANKS) {
-      const c = r + s
-      if (!exclude.includes(c)) deck.push(c)
-    }
-  return deck
-}
-
-function shuffle(arr) {
-  for (let i = arr.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1))
-    ;[arr[i], arr[j]] = [arr[j], arr[i]]
+const PRESETS = [
+  {
+    key: 'coinflip',
+    label: '对子跑马',
+    desc: 'QQ vs AKs（翻前经典近五五开）',
+    myCards: ['Q♠', 'Q♥'],
+    oppCards: ['A♠', 'K♠'],
+    board: ['', '', '', '', ''],
+    opponents: 1
+  },
+  {
+    key: 'dominated',
+    label: '踢脚压制',
+    desc: 'AKo vs AQo（同顶张弱踢脚受制）',
+    myCards: ['A♠', 'K♦'],
+    oppCards: ['A♥', 'Q♣'],
+    board: ['', '', '', '', ''],
+    opponents: 1
+  },
+  {
+    key: 'top_vs_fd',
+    label: '顶对 vs 花抽',
+    desc: '顶对顶踢脚面对 9 张同花听牌',
+    myCards: ['A♥', 'K♣'],
+    oppCards: ['Q♠', 'J♠'],
+    board: ['K♠', '7♠', '2♦', '', ''],
+    opponents: 1
+  },
+  {
+    key: 'top_vs_combo',
+    label: '顶对 vs 双抽',
+    desc: '15 张补牌的花顺双抽翻牌圈略占优',
+    myCards: ['A♣', 'K♦'],
+    oppCards: ['J♠', 'T♠'],
+    board: ['K♠', 'Q♠', '4♥', '', ''],
+    opponents: 1
+  },
+  {
+    key: 'set_vs_twopair',
+    label: '暗三 vs 顶两对',
+    desc: '翻牌冤家牌：暗三条大幅领先顶两对',
+    myCards: ['7♠', '7♥'],
+    oppCards: ['A♠', 'K♦'],
+    board: ['A♦', 'K♣', '7♣', '', ''],
+    opponents: 1
   }
-  return arr
+]
+
+function parseCardId(card) {
+  const r = RANKS.indexOf(card[0])
+  const s = SUITS.indexOf(card[card.length - 1])
+  if (r < 0 || s < 0) return -1
+  return s * 13 + r
 }
 
-function rankValue(r) {
-  return RANKS.indexOf(r)
+function highestStraight(mask) {
+  for (let top = 12; top >= 4; top--) {
+    if (((mask >> (top - 4)) & 0x1f) === 0x1f) return top
+  }
+  if ((mask & 0x100f) === 0x100f) return 3
+  return -1
+}
+
+// 将 7 张牌编码为单一整型分值，直接用数值大小比较强弱，零对象分配
+function evaluate7Ids(ids) {
+  const freq = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  const suitMask = [0, 0, 0, 0]
+  const suitCnt = [0, 0, 0, 0]
+  let rankMask = 0
+
+  for (let i = 0; i < ids.length; i++) {
+    const id = ids[i]
+    const r = id % 13
+    const s = (id / 13) | 0
+    freq[r]++
+    const bit = 1 << r
+    rankMask |= bit
+    suitMask[s] |= bit
+    suitCnt[s]++
+  }
+
+  let flushSuit = -1
+  for (let s = 0; s < 4; s++) {
+    if (suitCnt[s] >= 5) {
+      flushSuit = s
+      break
+    }
+  }
+
+  if (flushSuit >= 0) {
+    const sf = highestStraight(suitMask[flushSuit])
+    if (sf >= 0) return 8 * 1000000 + sf
+  }
+
+  let quad = -1
+  const trips = []
+  const pairs = []
+  const singles = []
+  for (let r = 12; r >= 0; r--) {
+    const c = freq[r]
+    if (c === 4) quad = r
+    else if (c === 3) trips.push(r)
+    else if (c === 2) pairs.push(r)
+    else if (c === 1) singles.push(r)
+  }
+
+  if (quad >= 0) {
+    let kicker = -1
+    for (let r = 12; r >= 0; r--) {
+      if (r !== quad && freq[r] > 0) {
+        kicker = r
+        break
+      }
+    }
+    return 7 * 1000000 + quad * 13 + kicker
+  }
+
+  if (trips.length > 0 && (trips.length >= 2 || pairs.length > 0)) {
+    const t = trips[0]
+    const p = trips.length >= 2 ? trips[1] : pairs[0]
+    return 6 * 1000000 + t * 13 + p
+  }
+
+  if (flushSuit >= 0) {
+    const fm = suitMask[flushSuit]
+    let score = 0
+    let picked = 0
+    for (let r = 12; r >= 0 && picked < 5; r--) {
+      if (fm & (1 << r)) {
+        score = score * 13 + r
+        picked++
+      }
+    }
+    return 5 * 1000000 + score
+  }
+
+  const st = highestStraight(rankMask)
+  if (st >= 0) return 4 * 1000000 + st
+
+  if (trips.length > 0) {
+    const t = trips[0]
+    let k1 = -1
+    let k2 = -1
+    for (let r = 12; r >= 0; r--) {
+      if (r !== t && freq[r] > 0) {
+        if (k1 < 0) k1 = r
+        else {
+          k2 = r
+          break
+        }
+      }
+    }
+    return 3 * 1000000 + t * 169 + k1 * 13 + k2
+  }
+
+  if (pairs.length >= 2) {
+    const p1 = pairs[0]
+    const p2 = pairs[1]
+    // 三对场景下，第五张单牌应取剩余所有牌中的最大点数（修复旧版三对踢脚取错的问题）
+    let kicker = -1
+    for (let r = 12; r >= 0; r--) {
+      if (r !== p1 && r !== p2 && freq[r] > 0) {
+        kicker = r
+        break
+      }
+    }
+    return 2 * 1000000 + p1 * 169 + p2 * 13 + kicker
+  }
+
+  if (pairs.length === 1) {
+    const p = pairs[0]
+    return 1 * 1000000 + p * 2197 + singles[0] * 169 + singles[1] * 13 + singles[2]
+  }
+
+  return (
+    singles[0] * 28561 + singles[1] * 2197 + singles[2] * 169 + singles[3] * 13 + singles[4]
+  )
 }
 
 function evaluate(cards) {
-  const rs = cards.map(c => rankValue(c[0]))
-  const ss = cards.map(c => c[c.length - 1])
-  const freq = new Array(13).fill(0)
-  rs.forEach(r => freq[r]++)
-  const groups = []
-  for (let i = 12; i >= 0; i--) if (freq[i] > 0) groups.push({ rank: i, count: freq[i] })
-  groups.sort((a, b) => b.count - a.count || b.rank - a.rank)
-  const suitCount = {}
-  ss.forEach(s => {
-    suitCount[s] = (suitCount[s] || 0) + 1
-  })
-  const flushSuit = Object.keys(suitCount).find(s => suitCount[s] >= 5)
-  let flushCards = null
-  if (flushSuit)
-    flushCards = cards
-      .filter(c => c[c.length - 1] === flushSuit)
-      .map(c => rankValue(c[0]))
-      .sort((a, b) => b - a)
-      .slice(0, 5)
-  const uniqueRanks = [...new Set(rs)].sort((a, b) => b - a)
-  let straight = -1
-  for (let i = 0; i <= uniqueRanks.length - 5; i++)
-    if (uniqueRanks[i] - uniqueRanks[i + 4] === 4) {
-      straight = uniqueRanks[i]
-      break
-    }
-  if (
-    straight === -1 &&
-    uniqueRanks.includes(12) &&
-    [0, 1, 2, 3].every(v => uniqueRanks.includes(v))
-  )
-    straight = 3
-  let sf = -1
-  if (flushSuit) {
-    const fr = cards.filter(c => c[c.length - 1] === flushSuit).map(c => rankValue(c[0]))
-    const ufr = [...new Set(fr)].sort((a, b) => b - a)
-    for (let i = 0; i <= ufr.length - 5; i++)
-      if (ufr[i] - ufr[i + 4] === 4) {
-        sf = ufr[i]
-        break
-      }
-    if (sf === -1 && ufr.includes(12) && [0, 1, 2, 3].every(v => ufr.includes(v))) sf = 3
-  }
-  if (sf >= 0) return [8, sf]
-  if (groups[0].count === 4) return [7, groups[0].rank, groups[1].rank]
-  if (groups[0].count === 3 && groups[1].count >= 2) return [6, groups[0].rank, groups[1].rank]
-  if (flushCards) return [5, ...flushCards]
-  if (straight >= 0) return [4, straight]
-  if (groups[0].count === 3) return [3, groups[0].rank, groups[1].rank, groups[2].rank]
-  if (groups[0].count === 2 && groups[1].count === 2)
-    return [
-      2,
-      Math.max(groups[0].rank, groups[1].rank),
-      Math.min(groups[0].rank, groups[1].rank),
-      groups[2].rank
-    ]
-  if (groups[0].count === 2)
-    return [1, groups[0].rank, groups[1].rank, groups[2].rank, groups[3].rank]
-  return [0, groups[0].rank, groups[1].rank, groups[2].rank, groups[3].rank, groups[4].rank]
+  return evaluate7Ids(cards.map(parseCardId))
 }
 
-function compareHands(a, b) {
-  for (let i = 0; i < Math.min(a.length, b.length); i++) {
-    if (a[i] > b[i]) return 1
-    if (a[i] < b[i]) return -1
-  }
-  return 0
-}
-
-// knownOppCards: 第1位对手的已知手牌 [] 或 [c1, c2]
-function simulate(myCards, board, opponents, knownOppCards, count) {
+function simulate(myCards, board, opponents, knownOppCards, count = SIM_COUNT) {
+  const myIds = myCards.map(parseCardId)
+  const boardIds = board.map(parseCardId)
   const hasKnown = knownOppCards && knownOppCards.length === 2
-  const known = [...myCards, ...board, ...(hasKnown ? knownOppCards : [])]
-  let wins = 0,
-    ties = 0,
-    losses = 0
-  for (let i = 0; i < count; i++) {
-    const deck = shuffle(buildDeck(known))
-    let idx = 0
-    const fullBoard = [...board]
-    while (fullBoard.length < 5) fullBoard.push(deck[idx++])
-    const oppHands = []
-    if (hasKnown) oppHands.push(knownOppCards)
-    for (let o = hasKnown ? 1 : 0; o < opponents; o++) oppHands.push([deck[idx++], deck[idx++]])
-    const myScore = evaluate([...myCards, ...fullBoard])
-    let best = -1
-    for (const opp of oppHands) {
-      const cmp = compareHands(evaluate([...opp, ...fullBoard]), myScore)
-      if (cmp > 0) {
-        best = 1
-        break
-      }
-      if (cmp === 0 && best < 0) best = 0
+  const knownOppIds = hasKnown ? knownOppCards.map(parseCardId) : []
+  const excluded = new Set([...myIds, ...boardIds, ...knownOppIds])
+  const baseDeck = []
+  for (let id = 0; id < 52; id++) {
+    if (!excluded.has(id)) baseDeck.push(id)
+  }
+
+  const neededBoard = 5 - boardIds.length
+  const randomOpps = Math.max(0, opponents - (hasKnown ? 1 : 0))
+  const totalDraws = neededBoard + randomOpps * 2
+  const deck = baseDeck.slice()
+  const n = deck.length
+
+  let wins = 0
+  let ties = 0
+  let losses = 0
+  const mySeven = [myIds[0], myIds[1], 0, 0, 0, 0, 0]
+  const oppSeven = [0, 0, 0, 0, 0, 0, 0]
+
+  for (let iter = 0; iter < count; iter++) {
+    // 仅对本轮需要抽取的牌位数做局部 Fisher-Yates 洗牌
+    for (let k = 0; k < totalDraws; k++) {
+      const j = k + ((Math.random() * (n - k)) | 0)
+      const tmp = deck[k]
+      deck[k] = deck[j]
+      deck[j] = tmp
     }
-    if (best === 1) losses++
-    else if (best === 0) ties++
+
+    let drawIdx = 0
+    for (let b = 0; b < 5; b++) {
+      const cardId = b < boardIds.length ? boardIds[b] : deck[drawIdx++]
+      mySeven[2 + b] = cardId
+      oppSeven[2 + b] = cardId
+    }
+
+    const myScore = evaluate7Ids(mySeven)
+    let outcome = -1 // -1: win, 0: tie, 1: loss
+
+    if (hasKnown) {
+      oppSeven[0] = knownOppIds[0]
+      oppSeven[1] = knownOppIds[1]
+      const s = evaluate7Ids(oppSeven)
+      if (s > myScore) outcome = 1
+      else if (s === myScore) outcome = 0
+    }
+
+    if (outcome !== 1) {
+      for (let o = 0; o < randomOpps; o++) {
+        oppSeven[0] = deck[drawIdx++]
+        oppSeven[1] = deck[drawIdx++]
+        const s = evaluate7Ids(oppSeven)
+        if (s > myScore) {
+          outcome = 1
+          break
+        }
+        if (s === myScore && outcome < 0) outcome = 0
+      }
+    }
+
+    if (outcome === 1) losses++
+    else if (outcome === 0) ties++
     else wins++
   }
+
   return {
     winRate: ((wins / count) * 100).toFixed(1),
     tieRate: ((ties / count) * 100).toFixed(1),
@@ -131,8 +261,54 @@ function simulate(myCards, board, opponents, knownOppCards, count) {
   }
 }
 
-Page({
+function isRedCard(card) {
+  if (!card) return false
+  const s = card[card.length - 1]
+  return s === '♥' || s === '♦'
+}
+
+function buildSlotTitle(slot, idx) {
+  if (slot === 'my') return `我的手牌 · 第 ${idx + 1} 张`
+  if (slot === 'opp') return `对手手牌 · 第 ${idx + 1} 张`
+  const labels = ['翻牌 1', '翻牌 2', '翻牌 3', '转牌', '河牌']
+  return `公共牌 · ${labels[idx] || ''}`
+}
+
+function findNextSlot(slot, idx, state) {
+  if (slot === 'my') {
+    const other = idx === 0 ? 1 : 0
+    return !state.myCards[other] ? { slot: 'my', idx: other } : null
+  }
+  if (slot === 'opp') {
+    const other = idx === 0 ? 1 : 0
+    return !state.oppCards[other] ? { slot: 'opp', idx: other } : null
+  }
+  if (slot === 'board' && idx <= 2) {
+    for (let i = 0; i <= 2; i++) {
+      if (!state.board[i]) return { slot: 'board', idx: i }
+    }
+    return null
+  }
+  return null
+}
+
+function computeUsedAndColors(myCards, board, oppCards) {
+  const usedMap = {}
+  const redMap = {}
+  ;[...myCards, ...board, ...oppCards].forEach(c => {
+    if (c) {
+      usedMap[c] = true
+      if (isRedCard(c)) redMap[c] = true
+    }
+  })
+  return { usedMap, redMap }
+}
+
+const pageSpec = {
   data: {
+    presets: PRESETS,
+    activePreset: '',
+    presetDesc: '',
     myCards: ['', ''],
     board: ['', '', '', '', ''],
     oppCards: ['', ''],
@@ -142,100 +318,193 @@ Page({
     showPicker: false,
     pickerSlot: '',
     pickerIdx: 0,
+    pickerTitle: '选择一张牌',
+    pickerCurrentCard: '',
     ranks: RANKS.slice().reverse(),
     suits: SUITS.map(s => ({ s })),
     canCalc: false,
-    usedMap: {}
+    usedMap: {},
+    redMap: {}
+  },
+
+  _getSlotCard(slot, idx) {
+    if (slot === 'my') return this.data.myCards[idx] || ''
+    if (slot === 'opp') return this.data.oppCards[idx] || ''
+    return this.data.board[idx] || ''
+  },
+
+  _syncDerivedState(extra = {}) {
+    const myCards = extra.myCards || this.data.myCards
+    const board = extra.board || this.data.board
+    const oppCards = extra.oppCards || this.data.oppCards
+    const canCalc = !!(myCards[0] && myCards[1])
+    const { usedMap, redMap } = computeUsedAndColors(myCards, board, oppCards)
+    this.setData({
+      ...extra,
+      canCalc,
+      usedMap,
+      redMap
+    })
   },
 
   onPickCard(e) {
-    const { slot, idx } = e.currentTarget.dataset
-    this._updateUsedMap()
-    this.setData({ showPicker: true, pickerSlot: slot, pickerIdx: Number(idx) })
+    const { slot } = e.currentTarget.dataset
+    const idx = Number(e.currentTarget.dataset.idx)
+    this._syncDerivedState({
+      showPicker: true,
+      pickerSlot: slot,
+      pickerIdx: idx,
+      pickerTitle: buildSlotTitle(slot, idx),
+      pickerCurrentCard: this._getSlotCard(slot, idx)
+    })
   },
 
   onClosePicker() {
     this.setData({ showPicker: false })
   },
 
-  _updateUsedMap() {
-    const usedMap = {}
-    this.data.myCards.forEach(c => {
-      if (c) usedMap[c] = true
+  onClearCurrentSlot() {
+    const { pickerSlot, pickerIdx } = this.data
+    const myCards = [...this.data.myCards]
+    const board = [...this.data.board]
+    const oppCards = [...this.data.oppCards]
+    if (pickerSlot === 'my') myCards[pickerIdx] = ''
+    else if (pickerSlot === 'opp') oppCards[pickerIdx] = ''
+    else if (pickerSlot === 'board') board[pickerIdx] = ''
+    this._syncDerivedState({
+      myCards,
+      board,
+      oppCards,
+      activePreset: '',
+      presetDesc: '',
+      result: null,
+      pickerCurrentCard: ''
     })
-    this.data.board.forEach(c => {
-      if (c) usedMap[c] = true
-    })
-    this.data.oppCards.forEach(c => {
-      if (c) usedMap[c] = true
-    })
-    this.setData({ usedMap })
   },
 
   onSelectCard(e) {
     const card = e.currentTarget.dataset.card
-    if (this.data.usedMap[card]) return
     const { pickerSlot, pickerIdx } = this.data
-    if (pickerSlot === 'my') {
-      const myCards = [...this.data.myCards]
-      myCards[pickerIdx] = card
-      this.setData({ myCards, showPicker: false })
-    } else if (pickerSlot === 'opp') {
-      const oppCards = [...this.data.oppCards]
-      oppCards[pickerIdx] = card
-      this.setData({ oppCards, showPicker: false })
+    if (this.data.usedMap[card] && this._getSlotCard(pickerSlot, pickerIdx) !== card) return
+
+    const myCards = [...this.data.myCards]
+    const board = [...this.data.board]
+    const oppCards = [...this.data.oppCards]
+    if (pickerSlot === 'my') myCards[pickerIdx] = card
+    else if (pickerSlot === 'opp') oppCards[pickerIdx] = card
+    else board[pickerIdx] = card
+
+    const next = findNextSlot(pickerSlot, pickerIdx, { myCards, board, oppCards })
+    if (next) {
+      this._syncDerivedState({
+        myCards,
+        board,
+        oppCards,
+        activePreset: '',
+        presetDesc: '',
+        result: null,
+        showPicker: true,
+        pickerSlot: next.slot,
+        pickerIdx: next.idx,
+        pickerTitle: buildSlotTitle(next.slot, next.idx),
+        pickerCurrentCard: ''
+      })
     } else {
-      const board = [...this.data.board]
-      board[pickerIdx] = card
-      this.setData({ board, showPicker: false })
+      this._syncDerivedState({
+        myCards,
+        board,
+        oppCards,
+        activePreset: '',
+        presetDesc: '',
+        result: null,
+        showPicker: false
+      })
     }
-    this._checkCanCalc()
   },
 
-  onClearOppCard(e) {
-    const idx = Number(e.currentTarget.dataset.idx)
-    const oppCards = [...this.data.oppCards]
-    oppCards[idx] = ''
-    this.setData({ oppCards })
-    this._updateUsedMap()
+  onApplyPreset(e) {
+    const key = e.currentTarget.dataset.key
+    const preset = PRESETS.find(item => item.key === key)
+    if (!preset) return
+    const myCards = [...preset.myCards]
+    const oppCards = [...preset.oppCards]
+    const board = [...preset.board]
+    const cleanBoard = board.filter(Boolean)
+    const result = simulate(myCards, cleanBoard, preset.opponents, oppCards, SIM_COUNT)
+    this._syncDerivedState({
+      activePreset: preset.key,
+      presetDesc: preset.desc,
+      myCards,
+      oppCards,
+      board,
+      opponents: preset.opponents,
+      showPicker: false,
+      result
+    })
+  },
+
+  onClearOpp() {
+    this._syncDerivedState({
+      oppCards: ['', ''],
+      activePreset: '',
+      presetDesc: '',
+      result: null
+    })
+  },
+
+  onClearBoard() {
+    this._syncDerivedState({
+      board: ['', '', '', '', ''],
+      activePreset: '',
+      presetDesc: '',
+      result: null
+    })
   },
 
   onOppChange(e) {
-    this.setData({ opponents: Number(e.currentTarget.dataset.n) })
-  },
-
-  _checkCanCalc() {
-    const canCalc = !!(this.data.myCards[0] && this.data.myCards[1])
-    this.setData({ canCalc })
+    this.setData({
+      opponents: Number(e.currentTarget.dataset.n),
+      activePreset: '',
+      result: null
+    })
   },
 
   onCalc() {
     if (!this.data.canCalc) return
-    wx.showLoading({ title: '模拟中…' })
-    const board = this.data.board.filter(c => !!c)
-    const opp = this.data.oppCards.filter(c => !!c)
+    const board = this.data.board.filter(Boolean)
+    const opp = this.data.oppCards.filter(Boolean)
+    if (opp.length === 1) {
+      wx.showToast({ title: '对手手牌请选满 2 张或清空', icon: 'none' })
+      return
+    }
     const knownOppCards = opp.length === 2 ? opp : []
-    setTimeout(() => {
-      const result = simulate(
-        this.data.myCards,
-        board,
-        this.data.opponents,
-        knownOppCards,
-        SIM_COUNT
-      )
-      this.setData({ result })
-      wx.hideLoading()
-    }, 50)
+    const result = simulate(this.data.myCards, board, this.data.opponents, knownOppCards, SIM_COUNT)
+    this.setData({ result })
   },
 
   onReset() {
     this.setData({
+      activePreset: '',
+      presetDesc: '',
       myCards: ['', ''],
       board: ['', '', '', '', ''],
       oppCards: ['', ''],
       result: null,
       canCalc: false,
-      usedMap: {}
+      usedMap: {},
+      redMap: {}
     })
-  }
-})
+  },
+
+  noop() {}
+}
+
+if (typeof Page === 'function') {
+  Page(pageSpec)
+}
+
+module.exports = {
+  PRESETS,
+  evaluate,
+  simulate
+}
