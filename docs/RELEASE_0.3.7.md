@@ -68,6 +68,6 @@
 
 | 项目 | 状态 |
 | --- | --- |
-| `0.3.7` 前端上传 | **已上传成功**（2026-12-28 17:28 CST，AppID `wxcbe8ad6ea0b2d39c`，源码 commit `f19ffb0`，总包体 `563.7 KB`：主包 `519.8 KB` + `/packageLearn/` `44.0 KB`） |
-| 云函数超时配置同步 | 待在开发者工具右键「上传云函数配置」或云开发控制台核对（无云函数业务代码变更） |
+| 6 个受影响云函数修复部署 | **已全部部署成功**（2026-12-28 18:04–18:06 CST，`getSeasonView`、`settleGame`、`calcSeasonScore`、`settleSeason`、`deleteGameRecord`、`getMyAnalytics` 均已锁定 `sax@1.6.1` 重新构建并上线） |
+| `0.3.7` 前端上传 | **已更新上传成功**（2026-12-28 18:07 CST，AppID `wxcbe8ad6ea0b2d39c`，源码 commit `052cb3f`，总包体 `565.0 KB`：主包 `521.0 KB` + `/packageLearn/` `44.0 KB`） |
 | 微信审核通过与正式发布时间 | 待微信公众平台提交审核并手动点击「发布」后记录 |
