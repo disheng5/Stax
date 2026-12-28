@@ -1,4 +1,5 @@
 {
   "permissions": { "openapi": [] },
+  "timeout": 20,
   "triggers": [{ "name": "retryDerivedStats", "type": "timer", "config": "0 */1 * * * * *" }]
 }

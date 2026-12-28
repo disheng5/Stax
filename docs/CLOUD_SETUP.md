@@ -93,14 +93,17 @@ const ENV_ID = 'cloud1-d7gykoaktfc01fbf0'
 
 本轮不新增集合或触发器。`createGame` 的可选操作号复用已有 `opReceipts`，需要该集合可供云函数读写。回执使用 `_id` 查找，与房间及首条流水同事务提交；不得捕获回执读写异常后继续创建。赛季计算版本升为 6，但部署不会自动扫描并重算全部历史赛季。细节见 [本轮交接](FRIENDS_LEDGER_POLISH_2026-09-13.md)。
 
-## 定时器与补算
+## 定时器、超时与补算
 
 | 函数 | 仓库配置 | 启用后职责 |
 | --- | --- | --- |
-| `settleGame` | `retryDerivedStats`，每分钟 | 每轮最多处理一场到期的待补算记录 |
-| `settleSeason` | `settleExpiredSeasons`，cron 为 `0 0 4 * * * *` | 检查到期赛季并结账 |
+| `settleGame` | `retryDerivedStats`，每分钟；`timeout: 20` | 每轮最多处理一场到期的待补算记录 |
+| `settleSeason` | `settleExpiredSeasons`，cron 为 `0 0 4 * * * *`；`timeout: 20` | 检查到期赛季并结账 |
+| `calcSeasonScore` / `resetSeason` / `excludeGame` / `deleteGameRecord` | `timeout: 20` | 赛季计分与个人历史派生统计重算，防多场次下触碰默认 3 秒超时 |
+| `getMyAnalytics` / `getSeasonView` / `getGameView` | `timeout: 15` | 全量历史分析与长流水分页聚合读取 |
+| `createGame` / `joinGame` / `recordTransaction` | `timeout: 10` | 核心记账与回执事务在冷启动/弱网下的安全余量 |
 
-必须在控制台核实触发器是否启用、时区、超时和执行日志，不能根据文件存在就认定定时任务已运行。
+必须在控制台核实触发器是否启用、时区、超时和执行日志，不能根据本地 `config.json` 存在就认定现网配置已生效；更新函数配置可在开发者工具右键选择“上传云函数配置”或“上传并部署：云端安装依赖”，也可直接在云开发控制台调整超时时间。
 
 结算事务登记 `derivedPending/derivedVersion/derivedRetryAfter`。新前端先接收已确认结果，再调用 `syncDerived`；失败标记保留，供重试和定时器接续。此机制修复派生统计，不猜测或改写玩家填错的剩余积分，也不自动扫描所有历史数据。
 
