@@ -250,7 +250,7 @@
 }
 
 .wp-word {
-  font-size: 158rpx;
+  font-size: 152rpx;
   font-weight: 900;
   color: #1A1A1A;
   font-family: serif;
@@ -275,16 +275,16 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10rpx;
+  gap: 8rpx;
 }
 
 .wp-verse-line {
-  font-size: 38rpx;
-  font-weight: 600;
-  color: #28231C;
-  letter-spacing: 2rpx;
-  text-indent: 2rpx;
-  line-height: 1.62;
+  font-size: 32rpx;
+  font-weight: 400;
+  color: #453E35;
+  letter-spacing: 3rpx;
+  text-indent: 3rpx;
+  line-height: 1.7;
   font-family: serif;
 }
 
