@@ -161,8 +161,8 @@
 }
 
 .word-popup-scene {
-  width: 80vw;
-  max-width: 604rpx;
+  width: 83vw;
+  max-width: 624rpx;
   -webkit-perspective: 1800rpx;
   perspective: 1800rpx;
   animation: cardReveal 0.22s ease-out;
@@ -187,8 +187,8 @@
   background: #FDFBF6;
   border: 2rpx solid rgba(201, 169, 97, 0.84);
   border-radius: 28rpx;
-  padding: 44rpx 38rpx 42rpx;
-  min-height: 700rpx;
+  padding: 46rpx 34rpx 42rpx;
+  min-height: 724rpx;
   box-sizing: border-box;
   text-align: center;
   display: flex;
@@ -250,7 +250,7 @@
 }
 
 .wp-word {
-  font-size: 156rpx;
+  font-size: 158rpx;
   font-weight: 900;
   color: #1A1A1A;
   font-family: serif;
@@ -275,16 +275,16 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8rpx;
+  gap: 10rpx;
 }
 
 .wp-verse-line {
-  font-size: 34rpx;
-  font-weight: 500;
-  color: #322D26;
+  font-size: 38rpx;
+  font-weight: 600;
+  color: #28231C;
   letter-spacing: 2rpx;
   text-indent: 2rpx;
-  line-height: 1.65;
+  line-height: 1.62;
   font-family: serif;
 }
 
@@ -370,7 +370,7 @@
 }
 
 .hex-name {
-  font-size: 46rpx;
+  font-size: 48rpx;
   font-weight: 800;
   color: #1A1A1A;
   font-family: serif;
@@ -385,7 +385,7 @@
   padding: 6rpx 24rpx;
   border-radius: 999rpx;
   background: rgba(201, 169, 97, 0.13);
-  font-size: 24rpx;
+  font-size: 25rpx;
   font-weight: 500;
   color: #8E6E2B;
   letter-spacing: 3rpx;
@@ -395,12 +395,12 @@
 }
 
 .hex-insight {
-  max-width: 496rpx;
-  font-size: 29rpx;
-  color: #2D2923;
-  line-height: 1.78;
+  max-width: 548rpx;
+  font-size: 32rpx;
+  color: #25211B;
+  line-height: 1.72;
   text-align: center;
-  margin: 0 auto 24rpx;
+  margin: 0 auto 26rpx;
 }
 
 .hex-classic {
@@ -410,8 +410,8 @@
   padding: 12rpx 22rpx;
   border-radius: 14rpx;
   background: rgba(201, 169, 97, 0.1);
-  font-size: 26rpx;
-  color: #7E6228;
+  font-size: 27rpx;
+  color: #7C6026;
   font-family: serif;
   line-height: 1.5;
   letter-spacing: 0.5rpx;
