@@ -69,5 +69,5 @@
 | 项目 | 状态 |
 | --- | --- |
 | 6 个受影响云函数修复部署 | **已全部部署成功**（2026-12-28 18:04–18:06 CST，`getSeasonView`、`settleGame`、`calcSeasonScore`、`settleSeason`、`deleteGameRecord`、`getMyAnalytics` 均已锁定 `sax@1.6.1` 重新构建并上线） |
-| `0.3.7` 前端上传 | **已更新上传成功**（2026-12-28 18:27 CST，AppID `wxcbe8ad6ea0b2d39c`，源码 commit `33d18b5`，总包体 `566.8 KB`：主包 `522.9 KB` + `/packageLearn/` `44.0 KB`） |
+| `0.3.7` 前端上传 | **已更新上传成功**（2026-12-28 18:33 CST，AppID `wxcbe8ad6ea0b2d39c`，源码 commit `359ff7e`，总包体 `566.8 KB`：主包 `522.9 KB` + `/packageLearn/` `44.0 KB`） |
 | 微信审核通过与正式发布时间 | 待微信公众平台提交审核并手动点击「发布」后记录 |
