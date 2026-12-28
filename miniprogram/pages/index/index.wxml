@@ -46,55 +46,58 @@
   </view>
 
   <view class="word-popup" wx:if="{{showWordPopup}}" catchtap="onHideWordPopup">
-    <view class="word-popup-card {{popupFace === 'hexagram' ? 'is-hexagram' : ''}}" catchtap="noop">
-      <block wx:if="{{popupFace !== 'hexagram'}}">
-        <view class="wp-eyebrow">每日一字</view>
-        <view class="wp-word">{{dailyWord.word}}</view>
-        <view class="wp-divider"></view>
-        <view class="wp-verse">{{dailyWord.verse}}</view>
-        <view class="wp-actions" wx:if="{{dailyWord.hexagram}}">
-          <view class="wp-flip-btn" catchtap="onFlipWordPopup">观今日之象</view>
-        </view>
-      </block>
-
-      <block wx:elif="{{dailyWord.hexagram}}">
-        <view class="hex-meta">
-          <text class="hex-eyebrow">观象 · 第 {{dailyWord.hexagram.noStr}} 象</text>
-          <text class="hex-structure">{{dailyWord.hexagram.structure}}</text>
-        </view>
-
-        <view class="hex-glyph {{hexAnimating ? 'is-rising' : ''}}">
-          <view
-            wx:for="{{dailyWord.hexagram.displayLines}}"
-            wx:key="pos"
-            class="hex-yao hex-yao--{{item.yang ? 'yang' : 'yin'}} hex-yao--step-{{item.step}}"
-          >
-            <block wx:if="{{item.yang}}">
-              <view class="hex-bar hex-bar--full"></view>
-            </block>
-            <block wx:else>
-              <view class="hex-bar hex-bar--half"></view>
-              <view class="hex-bar hex-bar--half"></view>
-            </block>
+    <view class="word-popup-scene" catchtap="noop">
+      <view class="word-popup-flipper {{popupFace === 'hexagram' ? 'is-flipped' : ''}}">
+        <view class="word-popup-card popup-face popup-face--word {{popupFace === 'hexagram' ? 'is-inactive' : 'is-active'}}">
+          <view class="face-main">
+            <view class="wp-word">{{dailyWord.word}}</view>
+            <view class="wp-divider"></view>
+            <view class="wp-verse">{{dailyWord.verse}}</view>
+          </view>
+          <view class="wp-actions" wx:if="{{dailyWord.hexagram}}">
+            <view class="wp-flip-btn" catchtap="onFlipWordPopup">观象</view>
           </view>
         </view>
 
-        <view class="hex-title-row">
-          <text class="hex-name">{{dailyWord.hexagram.name}}</text>
-          <text class="hex-tag">「{{dailyWord.hexagram.tag}}」</text>
-        </view>
+        <view
+          class="word-popup-card popup-face popup-face--hex {{popupFace === 'hexagram' ? 'is-active' : 'is-inactive'}}"
+          wx:if="{{dailyWord.hexagram}}"
+        >
+          <view class="face-main">
+            <view class="hex-glyph {{hexAnimating ? 'is-rising' : ''}}">
+              <view
+                wx:for="{{dailyWord.hexagram.displayLines}}"
+                wx:key="pos"
+                class="hex-yao hex-yao--{{item.yang ? 'yang' : 'yin'}} hex-yao--step-{{item.step}}"
+              >
+                <block wx:if="{{item.yang}}">
+                  <view class="hex-bar hex-bar--full"></view>
+                </block>
+                <block wx:else>
+                  <view class="hex-bar hex-bar--half"></view>
+                  <view class="hex-bar hex-bar--half"></view>
+                </block>
+              </view>
+            </view>
 
-        <view class="hex-maxim-box">
-          <view class="hex-image-lead">{{dailyWord.hexagram.sourceLabel}} · {{dailyWord.hexagram.image}}</view>
-          <view class="hex-maxim">{{dailyWord.hexagram.maxim}}</view>
-        </view>
+            <view class="hex-name">{{dailyWord.hexagram.name}}</view>
+            <view class="hex-tag">{{dailyWord.hexagram.tag}}</view>
 
-        <view class="hex-insight">{{dailyWord.hexagram.insight}}</view>
+            <view class="wp-divider"></view>
 
-        <view class="wp-actions">
-          <view class="wp-flip-btn wp-flip-btn--back" catchtap="onFlipWordPopup">返回一字</view>
+            <view class="hex-insight">{{dailyWord.hexagram.insight}}</view>
+            <view class="hex-classic">
+              <text class="hex-classic-src">{{dailyWord.hexagram.sourceLabel}}</text>
+              <text class="hex-classic-dot">·</text>
+              <text class="hex-classic-text">{{dailyWord.hexagram.maxim}}</text>
+            </view>
+          </view>
+
+          <view class="wp-actions">
+            <view class="wp-flip-btn wp-flip-btn--back" catchtap="onFlipWordPopup">一字</view>
+          </view>
         </view>
-      </block>
+      </view>
     </view>
   </view>
 </view>

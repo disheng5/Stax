@@ -190,8 +190,12 @@ assert.strictEqual(page.data.showWordPopup, false)
 assert.strictEqual(page.data.popupFace, 'word')
 
 const indexWxml = fs.readFileSync(path.resolve(__dirname, '../miniprogram/pages/index/index.wxml'), 'utf8')
-assert(indexWxml.includes('观今日之象'), '首页弹窗应包含观象入口')
-assert(indexWxml.includes('dailyWord.hexagram.maxim'), '观象面应显著展示核心金句')
+assert(indexWxml.includes('>观象<'), '首页弹窗正面按钮应精简为「观象」')
+assert(indexWxml.includes('dailyWord.hexagram.maxim'), '观象面应展示原典金句')
+assert(
+  indexWxml.indexOf('dailyWord.hexagram.insight') < indexWxml.indexOf('dailyWord.hexagram.maxim'),
+  '现代白话心境解读应排在原典金句之前，先懂其意再品其句'
+)
 assert(!indexWxml.includes('六十四象全览') && !indexWxml.includes('packageLearn'), '弹窗内不提供多余的图鉴跳转入口')
 
 console.log('daily-word.test.js passed')
