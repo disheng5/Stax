@@ -72,13 +72,16 @@
       </view>
     </view>
 
-    <view class="card ai-card" bindtap="onToggleAi">
+    <view class="card ai-card" wx:if="{{aiItems.length}}" bindtap="onToggleAi">
       <view class="ai-head">
-        <view class="section-title">趋势解读</view>
+        <view class="section-title">战绩结构解读</view>
         <view class="text-sub">{{aiExpanded ? '收起' : '展开'}}</view>
       </view>
-      <view class="ai-body" wx:if="{{aiExpanded && aiSummary.length}}">
-        <view class="ai-line text-sub" wx:for="{{aiSummary}}" wx:key="*this">{{item}}</view>
+      <view class="ai-body" wx:if="{{aiExpanded}}">
+        <view class="ai-item" wx:for="{{aiItems}}" wx:key="tag">
+          <text class="ai-tag">{{item.tag}}</text>
+          <text class="ai-text">{{item.text}}</text>
+        </view>
       </view>
     </view>
 

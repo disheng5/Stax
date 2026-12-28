@@ -6,33 +6,71 @@ const { createRequire } = require('module')
 const {
   buildTrendNote,
   buildTrendSignals,
-  TIP_COUNT
+  MIN_NOTE_SAMPLE
 } = require('../miniprogram/utils/trend-note.js')
 const cloudNotes = require('../cloudfunctions/getMyAnalytics/trend-note.js')
-const { createNoteVisit } = require('../miniprogram/utils/trend-note-visit.js')
 const { computeAnalytics } = require('../miniprogram/utils/analytics.js')
 const { hasForbiddenWording } = require('../miniprogram/utils/wording.js')
 const { createMockDb } = require('../miniprogram/utils/db-mock.js')
 const loadHandler = require('./helpers/cloud-handler.js')
 
-const makeGames = scores =>
-  scores.map((score, i) => ({
-    _id: `g${i}`,
-    status: 'ended',
-    startedAt: new Date(2026, 8, i + 1, 18),
-    endedAt: new Date(2026, 8, i + 1, 22),
-    scoreRatio: 2,
-    players: [{ openid: 'me', seat: (i % 3) + 1, finalProfit: score * 2, buyInCount: 1 }]
-  }))
-const games = makeGames([9000, -10000, 1, 2, 3, 40, -10, 20, 0, -30])
+const makeGames = specs =>
+  specs.map((spec, i) => {
+    const item = typeof spec === 'number' ? { score: spec } : spec
+    const hours = item.hours || 2.5
+    const playerCount = item.players || 6
+    const start = new Date(2026, 8, i + 1, 18, 0, 0)
+    const end = new Date(start.getTime() + hours * 3600 * 1000)
+    const others = Array.from({ length: Math.max(0, playerCount - 1) }, (_, idx) => ({
+      openid: `p_${idx}`,
+      seat: idx + 2,
+      finalProfit: 0,
+      buyInCount: 1
+    }))
+    return {
+      _id: `g${i}`,
+      status: 'ended',
+      startedAt: start,
+      endedAt: end,
+      scoreRatio: 2,
+      players: [
+        {
+          openid: 'me',
+          seat: (i % 3) + 1,
+          finalProfit: item.score * 2,
+          buyInCount: item.hands || 1
+        },
+        ...others
+      ]
+    }
+  })
+
+// === 1. 核心信号计算、排序无关性与过滤排除校验 ===
+const games = makeGames([
+  { score: 300, hands: 1, hours: 2.5, players: 6 },
+  { score: -900, hands: 4, hours: 5.0, players: 8 },
+  { score: 240, hands: 1, hours: 2.0, players: 6 },
+  { score: 260, hands: 2, hours: 3.0, players: 6 },
+  { score: -800, hands: 3, hours: 4.5, players: 8 },
+  { score: 200, hands: 1, hours: 2.5, players: 5 },
+  { score: -100, hands: 2, hours: 2.5, players: 6 },
+  { score: 220, hands: 1, hours: 3.0, players: 6 },
+  { score: 0, hands: 1, hours: 2.0, players: 6 },
+  { score: -600, hands: 3, hours: 4.5, players: 8 }
+])
+
 const signals = buildTrendSignals(games, 'me')
-assert.strictEqual(signals.recentSum, 20)
+assert.strictEqual(signals.sampleCount, 10)
+assert.strictEqual(signals.recentSum, -280)
+assert.strictEqual(signals.prevSum, -900)
 assert.strictEqual(signals.recentWins, 2)
 assert.strictEqual(signals.recentLosses, 2)
-assert.strictEqual(signals.recentBest, 40)
-assert.strictEqual(signals.recentWorst, -30)
-assert.strictEqual(signals.lossStreak, 1)
+assert.strictEqual(signals.deepCount, 3)
+assert.strictEqual(signals.shallowCount, 7)
+assert(signals.deepLossShare >= 90, '负分高度集中在 3+ 手深水局应被准确量化')
+assert(signals.payoffRatio < 0.5, '小胜难抵大亏的盈亏比应被准确识别')
 assert.deepStrictEqual(buildTrendSignals(games.slice().reverse(), 'me'), signals)
+
 const excluded = makeGames([999, 999, 999, 999])
 excluded[0].hiddenForOpenids = ['me']
 excluded[1].deletedAt = new Date()
@@ -40,53 +78,53 @@ excluded[2].players[0].eliminatedAt = new Date()
 excluded[3].status = 'ongoing'
 assert.deepStrictEqual(buildTrendSignals([...games, ...excluded], 'me'), signals)
 
-const actions = new Set(),
-  perspectives = new Set(),
-  observations = new Set()
-for (let variation = 0; variation < TIP_COUNT; variation++) {
-  const note = buildTrendNote(signals, { variation })
-  assert.deepStrictEqual(note, cloudNotes.buildTrendNote(signals, { variation }))
-  actions.add(note.action)
-  perspectives.add(note.perspective)
-  observations.add(note.observation)
-  assert(!/9000|10000|还.*太少|水平|漏洞/.test(JSON.stringify(note)))
-  for (const line of [note.observation, note.perspective, note.action]) {
-    assert(!hasForbiddenWording(line), line)
-    assert(line.length <= 90, 'each paragraph stays concise')
-  }
-}
-assert.strictEqual(TIP_COUNT, 30)
-assert.strictEqual(actions.size, TIP_COUNT, 'a full cycle does not repeat tips')
-assert.strictEqual(perspectives.size, 4)
-assert.strictEqual(observations.size, 3)
-const streak = buildTrendSignals(makeGames([100, 100, -1, -2, -3]), 'me')
-assert.strictEqual(streak.lossStreak, 3)
-assert(buildTrendNote(streak).observation.includes('连续 3 场'))
-assert(buildTrendNote(streak).perspective.includes('不必急着证明'))
-assert.strictEqual(buildTrendSignals(makeGames([-1, -2, 0]), 'me').lossStreak, 0)
-for (const count of [5, 6, 9]) {
-  const partial = buildTrendSignals(makeGames(Array(count).fill(1)), 'me')
-  for (let variation = 0; variation < 3; variation++) {
-    assert(!buildTrendNote(partial, { variation }).observation.includes('前 5 场'))
-  }
-}
-for (const variation of [-1, NaN, Infinity, 0.5, 'invalid']) {
-  assert.deepStrictEqual(buildTrendNote(signals, { variation }), buildTrendNote(signals))
-}
+// === 2. 结构化诊断无鸡汤、确定性、前后端镜像一致性 ===
 assert.strictEqual(
   fs.readFileSync(path.resolve(__dirname, '../miniprogram/utils/trend-note.js'), 'utf8'),
-  fs.readFileSync(path.resolve(__dirname, '../cloudfunctions/getMyAnalytics/trend-note.js'), 'utf8')
+  fs.readFileSync(path.resolve(__dirname, '../cloudfunctions/getMyAnalytics/trend-note.js'), 'utf8'),
+  '前后端 trend-note.js 必须逐字节一致'
 )
 
-const storage = new Map()
-let storageWrites = 0,
-  networkCalls = 0
+assert.deepStrictEqual(buildTrendNote(buildTrendSignals(makeGames([10, 20, 30, 40]), 'me')), {
+  enough: false
+})
+assert.strictEqual(MIN_NOTE_SAMPLE, 5)
+
+const note = buildTrendNote(signals)
+assert.strictEqual(note.enough, true)
+assert.deepStrictEqual(note, cloudNotes.buildTrendNote(signals))
+assert.deepStrictEqual(note, buildTrendNote(signals, { variation: 7 }), '不再依赖随机/轮换游标凑文案')
+assert(Array.isArray(note.items) && note.items.length >= 3 && note.items.length <= 4)
+assert.deepStrictEqual(
+  note.items.map(x => x.tag).slice(0, 3),
+  ['走势', '结构', '手数']
+)
+assert(note.perspective.includes('盈亏比'), '结构行应输出具体盈亏比')
+assert(note.items[2].text.includes('占全部负分的'), '手数行应量化 3+ 手深水局失分占比')
+assert(note.items[3] && note.items[3].tag === '时长', '长短局均值反差显著时应输出时长耐力分化')
+
+note.items.forEach(item => {
+  assert(!hasForbiddenWording(item.text), item.text)
+  assert(!/温和一点|评语|证明什么|还.*太少|水平|漏洞/.test(item.text), `不应包含鸡汤或主观评判: ${item.text}`)
+  assert(item.text.length <= 80, `单条诊断需简练克制: ${item.text}`)
+})
+
+// 极值依赖场景：总分为正，但剔除最高一场后转负
+const outlierGames = makeGames([1500, -200, -180, -220, -150, -190])
+const outlierNote = buildTrendNote(buildTrendSignals(outlierGames, 'me'))
+assert(outlierNote.perspective.includes('剔除最高单场'), '应识别单场峰值依赖')
+
+// 连负场景与不足 10 场不误做前 5 场对比
+const streak = buildTrendSignals(makeGames([100, 100, -50, -60, -70]), 'me')
+assert.strictEqual(streak.lossStreak, 3)
+assert(buildTrendNote(streak).observation.includes('连续 3 场为负'))
+assert(!buildTrendNote(streak).observation.includes('前 5 场'))
+
+// === 3. 战绩页面一次完整渲染、零重绘与零多余网络请求 ===
+let networkCalls = 0
 global.wx = {
-  getStorageSync: key => storage.get(key),
-  setStorageSync(key, value) {
-    storage.set(key, value)
-    storageWrites++
-  },
+  getStorageSync: () => null,
+  setStorageSync() {},
   cloud: {
     callFunction() {
       networkCalls++
@@ -94,14 +132,6 @@ global.wx = {
     }
   }
 }
-const unread = createNoteVisit('unread')
-assert.strictEqual(createNoteVisit('unread').variation, unread.variation)
-assert.strictEqual(storageWrites, 0, 'preparing a note must not consume it')
-unread.markRead()
-unread.markRead()
-assert.strictEqual(storageWrites, 1)
-assert.strictEqual(createNoteVisit('unread').variation, 1)
-assert.strictEqual(createNoteVisit('other-account').variation, 0)
 
 const file = path.resolve(__dirname, '../miniprogram/pages/history/history.js')
 let definition
@@ -126,55 +156,41 @@ function makePage() {
     }
   }
 }
-const first = makePage()
-first._applyGames('me', games)
-assert.strictEqual(first.writes, 1, 'all sections still share one initial render')
-const displayed = Array.from(first.data.aiSummary)
-const beforeRead = storageWrites
-first._applyGames('me', games)
-assert.strictEqual(first.writes, 1, 'unchanged source must not redraw')
-assert.strictEqual(storageWrites, beforeRead)
-first.onToggleAi()
-assert.strictEqual(storageWrites, beforeRead + 1)
-first._applyGames('me', games)
-assert.strictEqual(first.writes, 2, 'background synchronization must not change the note')
-first.onToggleAi()
-first.onToggleAi()
-assert.strictEqual(storageWrites, beforeRead + 1, 'folding and opening is still the same visit')
-assert.deepStrictEqual(Array.from(first.data.aiSummary), displayed)
-const second = makePage()
-second._applyGames('me', games)
-assert.notStrictEqual(second.data.aiSummary[2], displayed[2], 'a later visit gets another tip')
-second.onDimChange({ currentTarget: { dataset: { k: 'position' } } })
+
+const page = makePage()
+page._applyGames('me', games)
+assert.strictEqual(page.writes, 1, '所有区块合并在同一次首帧渲染')
+assert.strictEqual(page.data.aiItems.length, note.items.length)
+page._applyGames('me', games)
+assert.strictEqual(page.writes, 1, '相同快照返回不重绘')
+page.onToggleAi()
+assert.strictEqual(page.data.aiExpanded, true)
+page.onDimChange({ currentTarget: { dataset: { k: 'position' } } })
 assert.deepStrictEqual(
   JSON.parse(
     JSON.stringify(
-      second.data.dimData.map(({ key, games, profit, wins }) => ({ key, games, profit, wins }))
+      page.data.dimData.map(({ key, games: gCount, profit, wins }) => ({
+        key,
+        games: gCount,
+        profit,
+        wins
+      }))
     )
   ),
   computeAnalytics(games, 'me').dimensions.position
 )
 assert.strictEqual(networkCalls, 0)
 
-const savedWrite = wx.setStorageSync
-wx.setStorageSync = () => {
-  throw new Error('storage unavailable')
-}
-const offline = createNoteVisit('storage-failure')
-offline.markRead()
-assert.strictEqual(createNoteVisit('storage-failure').variation, offline.variation + 1)
-wx.setStorageSync = savedWrite
-
+// === 4. getMyAnalytics 云函数向后兼容旧入参并返回新结构 ===
 ;(async () => {
   const handler = loadHandler('getMyAnalytics', createMockDb({ games }), { openid: 'me' })
   for (const noteVariation of [undefined, 1, 'legacy-value']) {
     const response = await handler({ noteVariation })
     assert(response.ok)
-    assert.deepStrictEqual(response.note, buildTrendNote(signals, { variation: noteVariation }))
-    assert.deepStrictEqual(
-      response.dimensions.position,
-      computeAnalytics(games, 'me').dimensions.position
-    )
+    assert.deepStrictEqual(response.note, buildTrendNote(signals))
+    assert.strictEqual(typeof response.note.observation, 'string')
+    assert.strictEqual(typeof response.note.perspective, 'string')
+    assert.strictEqual(typeof response.note.action, 'string')
   }
   console.log('trend-note.test.js passed')
 })().catch(error => {

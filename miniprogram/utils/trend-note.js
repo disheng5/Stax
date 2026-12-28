@@ -1,60 +1,21 @@
 const { gameScore } = require('./stats.js')
 
 const MIN_NOTE_SAMPLE = 5
+const LONG_GAME_MS = 3.5 * 3600 * 1000
 
-// Alternate topics; all advice is conditional, never a diagnosis from score totals.
-const TIPS = [
-  '复盘一处犹豫的决定，先写当时的理由，再看最终结果。',
-  '行动前确认还有谁没行动，别只看已经投入积分的人。',
-  '估计改善概率前，先分清只看下一张，还是会看到全部公共牌。',
-  '若发现自己急着追回积分，先离开一会，再决定是否继续。',
-  '记一处具体行动和当时的局面，别用一次结果给朋友贴标签。',
-  '下一次只选一个小目标，例如每次行动前确认人数和顺序。',
-  '挑一场积分为正的记录复盘，也找找有没有只是结果碰巧有利的决定。',
-  '座位号不等于行动位置；复盘时记下按钮在哪里、自己何时行动。',
-  '把可能改善牌力的情况与真正能领先的情况分开，别把两者直接画等号。',
-  '注意自己是否开始跳过平时的思考步骤；察觉到了，就慢一点。',
-  '判断对方可能持有什么时，列出几种合理情况，不急着锁定一手牌。',
-  '结束后只留一条值得回看的问题，不必把每一处波动都带回家。',
-  '回看修改后的结算记录时，先确认积分口径一致，再比较场次。',
-  '人数变化后，重新看行动顺序和后续可能的参与者，不照搬上一手的判断。',
-  '连续几次没出现某种结果，不代表下一次就该轮到它。',
-  '状态好的时候先定好休息时间，比疲惫后临时决定更从容。',
-  '观察同一种行动是否在相似局面里反复出现，再考虑调整判断。',
-  '给一次调整留足复盘空间，不因单场结果立刻推翻所有做法。',
-  '复盘时分两列：当时知道什么、结束后才知道什么，避免事后替自己补信息。',
-  '跟注前先确认需要追加多少积分，不把此前已投入的积分当作必须继续的理由。',
-  '概率估计没有把握时，写下区间和假设，比给出一个过于精确的数更有用。',
-  '若注意力已经离开当前局面，休息几分钟也是一次主动选择。',
-  '有分歧时先把行动过程说清楚，讨论选择，不评价人。',
-  '记下一次考虑充分的放弃；复盘不必只围着最大的积分变化转。',
-  '比较两次相似决定时，先对齐人数、行动位置和当时已知的信息。',
-  '准备采取行动前，想一句：如果后续情况变化，我接下来怎么应对？',
-  '遇到小概率逆转，先核对原先的概率判断，不用一次结果否定全部过程。',
-  '想改变节奏时，先分清是局面变了，还是心情变了。',
-  '未参与当前一手时，可以留意行动顺序与投入规模，不干扰正在做决定的人。',
-  '把今天值得保留的一处判断记下来，下次再看看能否重复做到。'
-]
+function _round(value) {
+  return Math.round(Number(value) || 0)
+}
 
-const PERSPECTIVES = {
-  loss: [
-    '最近不太顺时，不必急着证明什么。先把注意力放回下一次能想清楚的选择。',
-    '积分落后是这段记录的结果，不是对能力的评语。复盘可以认真，也可以对自己温和一点。',
-    '一次意外逆转值得理解，不必反复责备自己。回到当时的信息，才能判断哪里值得调整。',
-    '想把结果追回来很自然，但下一次选择不需要替上一场负责。'
-  ],
-  up: [
-    '结果向好值得开心，也可以留意哪些选择值得保留，而不只是记住最后的积分。',
-    '顺利时也能做一次平静的复盘：哪些判断有依据，哪些只是结果恰好有利。',
-    '好的结果是一份反馈，不必因此加快节奏。保持原本清楚的思考过程就好。',
-    '与其急着给自己下结论，不如记住这段时间做对了哪些可以重复的事。'
-  ],
-  neutral: [
-    '积分记录呈现结果，具体判断还需要回到当时的局面。两者一起看，复盘才更完整。',
-    '相近的总分可能来自很不一样的过程。挑一两个记得清楚的决定，比笼统评价更有用。',
-    '把注意力放在能解释清楚的选择上，结果可以观察，不必每次都急着定性。',
-    '朋友局的乐趣和认真的思考并不冲突。留一点好奇，也给波动留一点空间。'
-  ]
+function _fmt(value) {
+  const n = _round(value)
+  return `${n >= 0 ? '+' : ''}${n}`
+}
+
+function _durationMs(game) {
+  if (!game || !game.startedAt || !game.endedAt) return null
+  const ms = new Date(game.endedAt) - new Date(game.startedAt)
+  return Number.isFinite(ms) && ms > 0 ? ms : null
 }
 
 function buildTrendSignals(games, openid) {
@@ -66,80 +27,215 @@ function buildTrendSignals(games, openid) {
         new Date(a.endedAt || a.startedAt) - new Date(b.endedAt || b.startedAt) ||
         String(a._id || '').localeCompare(String(b._id || ''))
     )
-  const scores = ordered.map(g => gameScore(g, openid))
+
+  const entries = ordered.map(g => {
+    const score = gameScore(g, openid)
+    const activePlayers = (g.players || []).filter(p => !p.eliminatedAt)
+    const me = activePlayers.find(p => p.openid === openid) || (g.players || []).find(p => p.openid === openid) || {}
+    return {
+      score,
+      hands: Math.max(1, Number(me.buyInCount) || 1),
+      durationMs: _durationMs(g),
+      playerCount: activePlayers.length || (g.players || []).length || 0
+    }
+  })
+
+  const scores = entries.map(e => e.score)
   const recent = scores.slice(-5)
   const previous = scores.slice(-10, -5)
   const sum = values => values.reduce((total, value) => total + value, 0)
-  const recentSum = sum(recent),
-    prevSum = sum(previous)
+  const totalSum = sum(scores)
+  const recentSum = sum(recent)
+  const prevSum = sum(previous)
+
   let lossStreak = 0
   for (let i = scores.length - 1; i >= 0 && scores[i] < 0; i--) lossStreak++
+
+  const wins = scores.filter(s => s > 0)
+  const losses = scores.filter(s => s < 0)
+  const totalLossAbs = Math.abs(sum(losses))
+  const avgWin = wins.length ? _round(sum(wins) / wins.length) : 0
+  const avgLoss = losses.length ? _round(totalLossAbs / losses.length) : 0
+  const payoffRatio = avgWin > 0 && avgLoss > 0 ? Math.round((avgWin / avgLoss) * 100) / 100 : null
+  const best = scores.length ? Math.max(...scores) : 0
+  const worst = scores.length ? Math.min(...scores) : 0
+
+  const shallow = entries.filter(e => e.hands <= 2)
+  const deep = entries.filter(e => e.hands >= 3)
+  const oneHandCount = entries.filter(e => e.hands === 1).length
+  const deepLossAbs = Math.abs(sum(deep.filter(e => e.score < 0).map(e => e.score)))
+
+  const shortGames = entries.filter(e => e.durationMs !== null && e.durationMs < LONG_GAME_MS)
+  const longGames = entries.filter(e => e.durationMs !== null && e.durationMs >= LONG_GAME_MS)
+
+  const smallTables = entries.filter(e => e.playerCount > 0 && e.playerCount <= 6)
+  const largeTables = entries.filter(e => e.playerCount >= 7)
+
   return {
     sampleCount: scores.length,
+    totalSum,
+    overallAvg: scores.length ? _round(totalSum / scores.length) : 0,
+    winCount: wins.length,
+    lossCount: losses.length,
+    winRate: scores.length ? Math.round((wins.length * 1000) / scores.length) / 10 : 0,
+    avgWin,
+    avgLoss,
+    payoffRatio,
+    best,
+    worst,
+    netWithoutBest: scores.length > 1 ? totalSum - best : 0,
     recentSum,
     prevSum,
-    best: scores.length ? Math.max(...scores) : 0,
-    worst: scores.length ? Math.min(...scores) : 0,
     direction: recentSum > prevSum ? 'up' : recentSum < prevSum ? 'down' : 'flat',
     recentWins: recent.filter(score => score > 0).length,
     recentLosses: recent.filter(score => score < 0).length,
     recentBest: recent.length ? Math.max(...recent) : 0,
     recentWorst: recent.length ? Math.min(...recent) : 0,
-    lossStreak
+    lossStreak,
+    oneHandCount,
+    shallowCount: shallow.length,
+    shallowAvg: shallow.length ? _round(sum(shallow.map(e => e.score)) / shallow.length) : 0,
+    shallowWins: shallow.filter(e => e.score > 0).length,
+    deepCount: deep.length,
+    deepAvg: deep.length ? _round(sum(deep.map(e => e.score)) / deep.length) : 0,
+    deepWins: deep.filter(e => e.score > 0).length,
+    deepLossShare: totalLossAbs > 0 ? Math.round((deepLossAbs * 100) / totalLossAbs) : 0,
+    shortCount: shortGames.length,
+    shortAvg: shortGames.length ? _round(sum(shortGames.map(e => e.score)) / shortGames.length) : 0,
+    longCount: longGames.length,
+    longAvg: longGames.length ? _round(sum(longGames.map(e => e.score)) / longGames.length) : 0,
+    smallTableCount: smallTables.length,
+    smallTableAvg: smallTables.length ? _round(sum(smallTables.map(e => e.score)) / smallTables.length) : 0,
+    largeTableCount: largeTables.length,
+    largeTableAvg: largeTables.length ? _round(sum(largeTables.map(e => e.score)) / largeTables.length) : 0
   }
 }
 
-function buildTrendNote(signals, { variation = 0 } = {}) {
+function buildTrendNote(signals) {
   if (!signals || (signals.sampleCount || 0) < MIN_NOTE_SAMPLE) return { enough: false }
-  const {
-    sampleCount,
-    recentSum,
-    prevSum,
-    recentWins,
-    recentLosses,
-    recentBest,
-    recentWorst,
-    lossStreak
-  } = signals
-  const index = Number.isSafeInteger(variation) && variation >= 0 ? variation : 0
-  const comparable = sampleCount >= 10
-  const rising = comparable && recentSum > prevSum
-  const falling = comparable && recentSum < prevSum
-  const fmt = value => `${value >= 0 ? '+' : ''}${value}`
-  const total = `近 5 场合计 ${fmt(recentSum)} 分。`
-  let observation = total
-  if (comparable) {
-    observation =
-      `近 5 场合计 ${fmt(recentSum)} 分，` +
-      (rising
-        ? `高于前 5 场的 ${fmt(prevSum)} 分。`
-        : falling
-          ? `低于前 5 场的 ${fmt(prevSum)} 分。`
-          : '与前 5 场合计相同。')
-  }
-  // Only use richer observations when their source signals exist (old callers remain supported).
+
+  const sampleCount = signals.sampleCount
+  const recentSum = _round(signals.recentSum)
+  const prevSum = _round(signals.prevSum)
+  const recentAvg = _round(recentSum / 5)
+  const overallAvg = Number.isFinite(signals.overallAvg) ? _round(signals.overallAvg) : recentAvg
+  const recentWins = Number.isInteger(signals.recentWins) ? signals.recentWins : null
+  const recentLosses = Number.isInteger(signals.recentLosses) ? signals.recentLosses : null
+  const lossStreak = Number(signals.lossStreak) || 0
+
+  // 1. 走势：近期动量与历史场均对比（一行纯数据，无套话）
+  let observation
+  const recordPart =
+    recentWins !== null && recentLosses !== null ? `${recentWins} 正 ${recentLosses} 负，` : ''
   if (lossStreak >= 3) {
-    observation = `最近连续 ${lossStreak} 场积分为负，` + total
-  } else if (index % 3 === 1 && Number.isInteger(recentWins) && Number.isInteger(recentLosses)) {
-    const even = 5 - recentWins - recentLosses
-    observation =
-      `近 5 场中，${recentWins} 场积分为正，${recentLosses} 场为负` +
-      (even > 0 ? `，${even} 场持平。` : '。') +
-      total
-  } else if (index % 3 === 2 && Number.isFinite(recentBest) && Number.isFinite(recentWorst)) {
-    observation =
-      recentBest === recentWorst
-        ? `近 5 场每场均为 ${fmt(recentBest)} 分。`
-        : `近 5 场单场结果在 ${fmt(recentWorst)} 至 ${fmt(recentBest)} 分之间。`
-    observation += total
+    observation = `近期连续 ${lossStreak} 场为负；近 5 场合计 ${_fmt(recentSum)}（场均 ${_fmt(recentAvg)}，总场均 ${_fmt(overallAvg)}）。`
+  } else if (sampleCount >= 10) {
+    const cmp =
+      recentSum > prevSum
+        ? `高于前 5 场（${_fmt(prevSum)}）`
+        : recentSum < prevSum
+          ? `低于前 5 场（${_fmt(prevSum)}）`
+          : `与前 5 场（${_fmt(prevSum)}）持平`
+    observation = `近 5 场 ${recordPart}合计 ${_fmt(recentSum)}，${cmp}，总场均 ${_fmt(overallAvg)}。`
+  } else {
+    const span =
+      Number.isFinite(signals.recentWorst) && Number.isFinite(signals.recentBest)
+        ? `，单场区间 ${_fmt(signals.recentWorst)} 至 ${_fmt(signals.recentBest)}`
+        : ''
+    observation = `近 5 场 ${recordPart}合计 ${_fmt(recentSum)}（场均 ${_fmt(recentAvg)}${span}）。`
   }
-  const context = recentSum < 0 || lossStreak >= 3 ? 'loss' : rising ? 'up' : 'neutral'
+
+  // 2. 结构：胜负场均盈亏比 & 极值依赖度
+  let perspective
+  const winCount = Number(signals.winCount)
+  const lossCount = Number(signals.lossCount)
+  if (Number.isFinite(winCount) && Number.isFinite(lossCount)) {
+    if (winCount > 0 && lossCount > 0) {
+      const avgWin = _round(signals.avgWin)
+      const avgLoss = _round(signals.avgLoss)
+      const ratio = signals.payoffRatio || Math.round((avgWin / Math.max(1, avgLoss)) * 100) / 100
+      let suffix = '，正负单场幅度大体相当。'
+      if (signals.totalSum > 0 && signals.netWithoutBest < 0 && sampleCount >= 6) {
+        suffix = `；剔除最高单场（+${_round(signals.best)}）后其余合计 ${_fmt(signals.netWithoutBest)}，总分依赖单场峰值。`
+      } else if (ratio < 0.75) {
+        suffix = '，负分场次平均回撤大于正分产出，小胜易被单场大亏抵消。'
+      } else if (ratio >= 1.35) {
+        suffix = '，正分场次平均产出明显高于负分回撤，赔率结构稳健。'
+      }
+      perspective = `正分场均 +${avgWin} / 负分场均 -${avgLoss}（盈亏比 ${ratio.toFixed(2)}）${suffix}`
+    } else if (lossCount === 0) {
+      perspective = `${sampleCount} 场记录均未出现负分，场均 ${_fmt(overallAvg)}，单场最高 +${_round(signals.best)}。`
+    } else {
+      perspective = `${sampleCount} 场记录暂未出现正分，场均 ${_fmt(overallAvg)}，最大单场回撤 ${_fmt(signals.worst)}。`
+    }
+  } else {
+    perspective = `当前累计 ${sampleCount} 场有效记录，近期单场最高 ${_fmt(signals.recentBest || 0)}、最低 ${_fmt(signals.recentWorst || 0)}。`
+  }
+
+  // 3. 深水（补买手数分水岭）
+  const items = [
+    { tag: '走势', text: observation },
+    { tag: '结构', text: perspective }
+  ]
+
+  let deepLine = ''
+  if (Number.isInteger(signals.deepCount) && Number.isInteger(signals.shallowCount)) {
+    if (signals.deepCount > 0 && signals.shallowCount > 0) {
+      const shareTail =
+        signals.deepAvg < 0 && signals.deepLossShare >= 45
+          ? `，占全部负分的 ${signals.deepLossShare}%`
+          : ''
+      deepLine = `1–2 手局（${signals.shallowCount} 场）场均 ${_fmt(signals.shallowAvg)}；3+ 手局（${signals.deepCount} 场）回正 ${signals.deepWins} 场、场均 ${_fmt(signals.deepAvg)}${shareTail}。`
+    } else if (signals.deepCount === 0) {
+      deepLine = `全部 ${sampleCount} 场均控制在 2 手以内（1 手 ${signals.oneHandCount || 0} 场），无 3+ 手深水透支。`
+    } else {
+      deepLine = `全部 ${sampleCount} 场均为 3+ 手深水局（回正 ${signals.deepWins} 场，场均 ${_fmt(signals.deepAvg)}）。`
+    }
+    items.push({ tag: '手数', text: deepLine })
+  }
+
+  // 4. 场景分化（时长耐力 vs 桌型人数，仅在双侧均有样本且存在实质分化时输出，不凑废话）
+  let contextItem = null
+  const durGap =
+    signals.shortCount >= 2 && signals.longCount >= 2
+      ? Math.abs(signals.longAvg - signals.shortAvg)
+      : 0
+  const tableGap =
+    signals.smallTableCount >= 2 && signals.largeTableCount >= 2
+      ? Math.abs(signals.largeTableAvg - signals.smallTableAvg)
+      : 0
+  const minMeaningfulGap = Math.max(20, Math.round(Math.abs(overallAvg) * 0.35))
+
+  if (durGap >= tableGap && durGap >= minMeaningfulGap) {
+    const verdict = signals.longAvg < signals.shortAvg ? '长局后程回撤偏大' : '持久局表现更稳'
+    contextItem = {
+      tag: '时长',
+      text: `3.5 小时内（${signals.shortCount} 场）场均 ${_fmt(signals.shortAvg)}；超 3.5 小时（${signals.longCount} 场）场均 ${_fmt(signals.longAvg)}，${verdict}。`
+    }
+  } else if (tableGap > durGap && tableGap >= minMeaningfulGap) {
+    const verdict =
+      signals.largeTableAvg < signals.smallTableAvg ? '多人满桌回撤偏大' : '多人桌适应度更佳'
+    contextItem = {
+      tag: '桌型',
+      text: `6 人及以下（${signals.smallTableCount} 场）场均 ${_fmt(signals.smallTableAvg)}；7 人以上（${signals.largeTableCount} 场）场均 ${_fmt(signals.largeTableAvg)}，${verdict}。`
+    }
+  }
+
+  if (contextItem) items.push(contextItem)
+
+  const action = (contextItem && contextItem.text) || deepLine || perspective
+
   return {
     enough: true,
     observation,
-    perspective: PERSPECTIVES[context][index % PERSPECTIVES[context].length],
-    action: TIPS[index % TIPS.length]
+    perspective,
+    action,
+    items
   }
 }
 
-module.exports = { buildTrendSignals, buildTrendNote, MIN_NOTE_SAMPLE, TIP_COUNT: TIPS.length }
+module.exports = {
+  buildTrendSignals,
+  buildTrendNote,
+  MIN_NOTE_SAMPLE
+}

@@ -8,7 +8,6 @@ const {
 } = require('../../utils/game-data.js')
 const { computeGameStats, gameScore, sortDimensionRows, positionKey } = require('../../utils/stats.js')
 const { buildTrendNote, buildTrendSignals } = require('../../utils/analytics.js')
-const { createNoteVisit } = require('../../utils/trend-note-visit.js')
 const app = getApp()
 const { batchRender } = require('../../utils/render.js')
 
@@ -24,7 +23,8 @@ Page(require('../../utils/live-view.js').liveGamesPage({
     dim: 'players',
     dimData: [],
     aiExpanded: false,
-    aiSummary: []
+    aiSummary: [],
+    aiItems: []
   },
 
   onLoad() {
@@ -105,8 +105,16 @@ Page(require('../../utils/live-view.js').liveGamesPage({
       this.setData({ stats: r.stats })
       this._applyAnalyticsDim()
       if (r.note && r.note.enough) {
+        const aiItems = Array.isArray(r.note.items) && r.note.items.length
+          ? r.note.items
+          : [
+            r.note.observation && { tag: '走势', text: r.note.observation },
+            r.note.perspective && { tag: '结构', text: r.note.perspective },
+            r.note.action && { tag: '焦点', text: r.note.action }
+          ].filter(Boolean)
         this.setData({
-          aiSummary: [r.note.observation, r.note.perspective, r.note.action].filter(Boolean)
+          aiItems,
+          aiSummary: aiItems.map(item => item.text)
         })
       }
     } catch (_) {}
@@ -220,17 +228,12 @@ Page(require('../../utils/live-view.js').liveGamesPage({
   },
 
   _computeAiSummary(games, openid) {
-    if (this._noteOpenid !== openid || !this._noteVisit) {
-      this._noteOpenid = openid
-      this._noteVisit = createNoteVisit(openid)
-    }
-    const note = buildTrendNote(buildTrendSignals(games, openid), {
-      variation: this._noteVisit.variation
-    })
+    const note = buildTrendNote(buildTrendSignals(games, openid))
+    const aiItems = note.enough ? note.items || [] : []
     this.setData({
-      aiSummary: note.enough ? [note.observation, note.perspective, note.action] : []
+      aiItems,
+      aiSummary: aiItems.map(item => item.text)
     })
-    if (note.enough && this.data.aiExpanded) this._noteVisit.markRead()
   },
 
   onDimChange(e) {
@@ -244,9 +247,7 @@ Page(require('../../utils/live-view.js').liveGamesPage({
   },
 
   onToggleAi() {
-    const aiExpanded = !this.data.aiExpanded
-    this.setData({ aiExpanded })
-    if (aiExpanded && this.data.aiSummary.length) this._noteVisit?.markRead()
+    this.setData({ aiExpanded: !this.data.aiExpanded })
   },
 
   onOpenGame(e) {
