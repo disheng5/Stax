@@ -1,6 +1,6 @@
 # Stax 开发契约(所有 AI Agent 与人类开发者必读)
 
-维护日期：2026-09-13。当前能力和验证状态见 [README](README.md)，发布前逐项执行 [验收清单](docs/RELEASE_CHECKLIST.md)。
+维护日期：2026-12-28。当前能力和验证状态见 [README](README.md)，发布前逐项执行 [验收清单](docs/RELEASE_CHECKLIST.md)。
 
 本项目**没有独立 dev 云环境**:本地开发直连生产云环境 `cloud1-d7gykoaktfc01fbf0`。
 云函数一经部署立即对**所有线上用户**生效;线上正式版前端的源码曾经丢失,只能靠契约兼容保护它。

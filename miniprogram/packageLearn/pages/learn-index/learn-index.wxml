@@ -5,11 +5,11 @@
   </view>
   <view class="card entry" bindtap="onChart">
     <view class="title">起手参考</view>
-    <view class="desc text-sub">169 种起手牌强度可视化</view>
+    <view class="desc text-sub">13×13 位置动态范围与 3-Bet 常见胜率</view>
   </view>
   <view class="card entry" bindtap="onOdds">
     <view class="title">概率计算器</view>
-    <view class="desc text-sub">选择手牌和公共牌，蒙特卡洛模拟胜率</view>
+    <view class="desc text-sub">连选排牌与经典对决一键蒙特卡洛速算</view>
   </view>
   <view class="card entry" bindtap="onRules">
     <view class="title">规则速览</view>
