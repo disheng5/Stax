@@ -49,10 +49,13 @@
     <view class="word-popup-scene" catchtap="noop">
       <view class="word-popup-flipper {{popupFace === 'hexagram' ? 'is-flipped' : ''}}">
         <view class="word-popup-card popup-face popup-face--word {{popupFace === 'hexagram' ? 'is-inactive' : 'is-active'}}">
+          <view class="face-eyebrow face-eyebrow--word">每日一字</view>
           <view class="face-main">
             <view class="wp-word">{{dailyWord.word}}</view>
             <view class="wp-divider"></view>
-            <view class="wp-verse">{{dailyWord.verse}}</view>
+            <view class="wp-verse">
+              <view class="wp-verse-line" wx:for="{{dailyWord.verseLines}}" wx:key="*this">{{item}}</view>
+            </view>
           </view>
           <view class="wp-actions" wx:if="{{dailyWord.hexagram}}">
             <view class="wp-flip-btn" catchtap="onFlipWordPopup">观象</view>
@@ -63,6 +66,7 @@
           class="word-popup-card popup-face popup-face--hex {{popupFace === 'hexagram' ? 'is-active' : 'is-inactive'}}"
           wx:if="{{dailyWord.hexagram}}"
         >
+          <view class="face-eyebrow face-eyebrow--hex">周易 · 第 {{dailyWord.hexagram.noStr}} 象</view>
           <view class="face-main">
             <view class="hex-glyph {{hexAnimating ? 'is-rising' : ''}}">
               <view
@@ -83,7 +87,7 @@
             <view class="hex-name">{{dailyWord.hexagram.name}}</view>
             <view class="hex-tag">{{dailyWord.hexagram.tag}}</view>
 
-            <view class="wp-divider"></view>
+            <view class="wp-divider wp-divider--hex"></view>
 
             <view class="hex-insight">{{dailyWord.hexagram.insight}}</view>
             <view class="hex-classic">

@@ -995,8 +995,18 @@ function _buildHexagram(raw) {
   }
 }
 
+function _splitVerseLines(verse) {
+  const text = String(verse || '').trim()
+  if (!text || text.length <= 11) return [text]
+  const parts = text.split('，')
+  if (parts.length === 2) return parts
+  if (parts.length === 3) return [`${parts[0]}，${parts[1]}`, parts[2]]
+  return [text]
+}
+
 const WORDS = RAW_WORDS.map(item => ({
   ...item,
+  verseLines: _splitVerseLines(item.verse),
   hexagram: _buildHexagram(item.hexagram)
 }))
 

@@ -19,7 +19,7 @@ Page(require('../../utils/live-view.js').liveGamesPage({
     myStats: null,
     myOpenid: '',
     quote: { text: '', from: '' },
-    dailyWord: { word: '', date: '', verse: '', hexagram: null },
+    dailyWord: { word: '', date: '', verse: '', verseLines: [], hexagram: null },
     showWordPopup: false,
     popupFace: 'word',
     hexAnimating: false

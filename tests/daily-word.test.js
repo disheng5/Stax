@@ -45,6 +45,13 @@ WORDS.forEach((entry, idx) => {
 
   assert.strictEqual(entry.note, undefined, `${entry.word} 不应再保留生硬的 note 字段`)
   assert(entry.verse && entry.verse.length >= 5, `${entry.word} 的 verse 不可为空`)
+  assert(
+    Array.isArray(entry.verseLines) && entry.verseLines.length >= 1 && entry.verseLines.length <= 2,
+    `${entry.word} 的 verseLines 应拆分为 1~2 行诗句`
+  )
+  entry.verseLines.forEach(line => {
+    assert(line.length >= 3 && line.length <= 11, `${entry.word} 单行诗句长度应控制在 11 字内以便大字号排版: ${line}`)
+  })
   assert(!seenVerses.has(entry.verse), `正面诗句重复: ${entry.verse}`)
   seenVerses.add(entry.verse)
 
