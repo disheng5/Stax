@@ -10,7 +10,6 @@ const { hasForbiddenWording } = require('../miniprogram/utils/wording.js')
 assert.strictEqual(WORDS.length, 64, '应恰好包含 64 个每日一字')
 
 const seenWords = new Set()
-const seenNotes = new Set()
 const seenVerses = new Set()
 const seenNos = new Set()
 const seenHexNames = new Set()
@@ -44,9 +43,7 @@ WORDS.forEach((entry, idx) => {
   assert(!seenWords.has(entry.word), `单字重复: ${entry.word}`)
   seenWords.add(entry.word)
 
-  assert(/^如.{3}$/.test(entry.note), `${entry.word} 的 note 应为四字比喻: ${entry.note}`)
-  assert(!seenNotes.has(entry.note), `正面比喻重复: ${entry.note}`)
-  seenNotes.add(entry.note)
+  assert.strictEqual(entry.note, undefined, `${entry.word} 不应再保留生硬的 note 字段`)
   assert(entry.verse && entry.verse.length >= 5, `${entry.word} 的 verse 不可为空`)
   assert(!seenVerses.has(entry.verse), `正面诗句重复: ${entry.verse}`)
   seenVerses.add(entry.verse)

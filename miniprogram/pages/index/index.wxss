@@ -192,19 +192,12 @@
 }
 
 .wp-word {
-  font-size: 140rpx;
+  font-size: 144rpx;
   font-weight: 900;
   color: #1A1A1A;
   font-family: serif;
-  line-height: 1.05;
-  margin-bottom: 14rpx;
-}
-
-.wp-note {
-  font-size: 24rpx;
-  color: #8C7A5B;
-  font-family: serif;
-  margin-bottom: 24rpx;
+  line-height: 1;
+  margin-bottom: 28rpx;
 }
 
 .wp-divider {

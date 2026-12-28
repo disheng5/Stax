@@ -12,7 +12,6 @@ const TRIGRAMS = {
 const RAW_WORDS = [
   {
     word: '稳',
-    note: '如一座山',
     verse: '泰山崩于前而色不变',
     hexagram: {
       no: 52,
@@ -28,8 +27,7 @@ const RAW_WORDS = [
   },
   {
     word: '锐',
-    note: '如出鞘剑',
-    verse: '长风破浪会有时',
+    verse: '长风破浪会有时，直挂云帆济沧海',
     hexagram: {
       no: 43,
       name: '泽天夬',
@@ -44,7 +42,6 @@ const RAW_WORDS = [
   },
   {
     word: '静',
-    note: '如深潭水',
     verse: '非淡泊无以明志，非宁静无以致远',
     hexagram: {
       no: 24,
@@ -60,7 +57,6 @@ const RAW_WORDS = [
   },
   {
     word: '柔',
-    note: '如春日风',
     verse: '上善若水，水善利万物而不争',
     hexagram: {
       no: 57,
@@ -76,7 +72,6 @@ const RAW_WORDS = [
   },
   {
     word: '韧',
-    note: '如老竹根',
     verse: '千磨万击还坚劲，任尔东西南北风',
     hexagram: {
       no: 3,
@@ -92,7 +87,6 @@ const RAW_WORDS = [
   },
   {
     word: '清',
-    note: '如月下溪',
     verse: '明月松间照，清泉石上流',
     hexagram: {
       no: 4,
@@ -108,8 +102,7 @@ const RAW_WORDS = [
   },
   {
     word: '准',
-    note: '如老猎人',
-    verse: '不鸣则已，一鸣惊人',
+    verse: '射人先射马，擒贼先擒王',
     hexagram: {
       no: 21,
       name: '火雷噬嗑',
@@ -124,7 +117,6 @@ const RAW_WORDS = [
   },
   {
     word: '缓',
-    note: '如天边云',
     verse: '莫听穿林打叶声，何妨吟啸且徐行',
     hexagram: {
       no: 53,
@@ -140,7 +132,6 @@ const RAW_WORDS = [
   },
   {
     word: '聚',
-    note: '如满弦弓',
     verse: '星星之火，可以燎原',
     hexagram: {
       no: 45,
@@ -156,7 +147,6 @@ const RAW_WORDS = [
   },
   {
     word: '远',
-    note: '如高飞雁',
     verse: '牢骚太盛防肠断，风物长宜放眼量',
     hexagram: {
       no: 54,
@@ -172,7 +162,6 @@ const RAW_WORDS = [
   },
   {
     word: '轻',
-    note: '如顺水舟',
     verse: '轻舟已过万重山',
     hexagram: {
       no: 40,
@@ -188,7 +177,6 @@ const RAW_WORDS = [
   },
   {
     word: '默',
-    note: '如深夜雪',
     verse: '此时无声胜有声',
     hexagram: {
       no: 27,
@@ -204,7 +192,6 @@ const RAW_WORDS = [
   },
   {
     word: '坦',
-    note: '如平湖水',
     verse: '仰不愧于天，俯不怍于人',
     hexagram: {
       no: 25,
@@ -220,7 +207,6 @@ const RAW_WORDS = [
   },
   {
     word: '专',
-    note: '如绣花针',
     verse: '锲而不舍，金石可镂',
     hexagram: {
       no: 10,
@@ -236,7 +222,6 @@ const RAW_WORDS = [
   },
   {
     word: '退',
-    note: '如退潮水',
     verse: '手把青秧插满田，退步原来是向前',
     hexagram: {
       no: 33,
@@ -252,7 +237,6 @@ const RAW_WORDS = [
   },
   {
     word: '进',
-    note: '如初升日',
     verse: '雄关漫道真如铁，而今迈步从头越',
     hexagram: {
       no: 35,
@@ -268,7 +252,6 @@ const RAW_WORDS = [
   },
   {
     word: '凝',
-    note: '如寒潭冰',
     verse: '胸有激雷而面如平湖',
     hexagram: {
       no: 50,
@@ -284,7 +267,6 @@ const RAW_WORDS = [
   },
   {
     word: '空',
-    note: '如旷野风',
     verse: '清风徐来，水波不兴',
     hexagram: {
       no: 31,
@@ -300,7 +282,6 @@ const RAW_WORDS = [
   },
   {
     word: '简',
-    note: '如一笔画',
     verse: '删繁就简三秋树，领异标新二月花',
     hexagram: {
       no: 62,
@@ -316,7 +297,6 @@ const RAW_WORDS = [
   },
   {
     word: '深',
-    note: '如老井水',
     verse: '水深则流缓，语迟则人贵',
     hexagram: {
       no: 48,
@@ -332,7 +312,6 @@ const RAW_WORDS = [
   },
   {
     word: '观',
-    note: '如山中客',
     verse: '不畏浮云遮望眼，自缘身在最高层',
     hexagram: {
       no: 20,
@@ -348,7 +327,6 @@ const RAW_WORDS = [
   },
   {
     word: '待',
-    note: '如含苞梅',
     verse: '待到山花烂漫时，她在丛中笑',
     hexagram: {
       no: 5,
@@ -364,7 +342,6 @@ const RAW_WORDS = [
   },
   {
     word: '隐',
-    note: '如雾里灯',
     verse: '事了拂衣去，深藏身与名',
     hexagram: {
       no: 36,
@@ -380,7 +357,6 @@ const RAW_WORDS = [
   },
   {
     word: '明',
-    note: '如皓月光',
     verse: '山重水复疑无路，柳暗花明又一村',
     hexagram: {
       no: 30,
@@ -396,7 +372,6 @@ const RAW_WORDS = [
   },
   {
     word: '逸',
-    note: '如云间鹤',
     verse: '不管风吹浪打，胜似闲庭信步',
     hexagram: {
       no: 56,
@@ -412,7 +387,6 @@ const RAW_WORDS = [
   },
   {
     word: '定',
-    note: '如定海针',
     verse: '暮色苍茫看劲松，乱云飞渡仍从容',
     hexagram: {
       no: 47,
@@ -428,7 +402,6 @@ const RAW_WORDS = [
   },
   {
     word: '慎',
-    note: '如夜行船',
     verse: '凡事预则立，不预则废',
     hexagram: {
       no: 64,
@@ -444,7 +417,6 @@ const RAW_WORDS = [
   },
   {
     word: '舒',
-    note: '如松间风',
     verse: '宠辱不惊，闲看庭前花开花落',
     hexagram: {
       no: 16,
@@ -460,7 +432,6 @@ const RAW_WORDS = [
   },
   {
     word: '凛',
-    note: '如冬夜星',
     verse: '已是悬崖百丈冰，犹有花枝俏',
     hexagram: {
       no: 28,
@@ -476,7 +447,6 @@ const RAW_WORDS = [
   },
   {
     word: '和',
-    note: '如温酒香',
     verse: '天时不如地利，地利不如人和',
     hexagram: {
       no: 58,
@@ -492,7 +462,6 @@ const RAW_WORDS = [
   },
   {
     word: '沉',
-    note: '如深海锚',
     verse: '每临大事有静气',
     hexagram: {
       no: 6,
@@ -508,7 +477,6 @@ const RAW_WORDS = [
   },
   {
     word: '正',
-    note: '如崖上松',
     verse: '人间正道是沧桑',
     hexagram: {
       no: 34,
@@ -524,7 +492,6 @@ const RAW_WORDS = [
   },
   {
     word: '润',
-    note: '如春夜雨',
     verse: '随风潜入夜，润物细无声',
     hexagram: {
       no: 9,
@@ -540,7 +507,6 @@ const RAW_WORDS = [
   },
   {
     word: '朗',
-    note: '如秋日晴',
     verse: '晴空一鹤排云上，便引诗情到碧霄',
     hexagram: {
       no: 14,
@@ -556,7 +522,6 @@ const RAW_WORDS = [
   },
   {
     word: '厚',
-    note: '如黄土地',
     verse: '博观而约取，厚积而薄发',
     hexagram: {
       no: 2,
@@ -572,7 +537,6 @@ const RAW_WORDS = [
   },
   {
     word: '通',
-    note: '如活水泉',
     verse: '穷则变，变则通，通则久',
     hexagram: {
       no: 11,
@@ -588,7 +552,6 @@ const RAW_WORDS = [
   },
   {
     word: '圆',
-    note: '如十五月',
     verse: '胆欲大而心欲小，智欲圆而行欲方',
     hexagram: {
       no: 38,
@@ -604,7 +567,6 @@ const RAW_WORDS = [
   },
   {
     word: '守',
-    note: '如老城墙',
     verse: '谁无暴风劲雨时，守得云开见月明',
     hexagram: {
       no: 23,
@@ -620,8 +582,7 @@ const RAW_WORDS = [
   },
   {
     word: '破',
-    note: '如破土笋',
-    verse: '芳林新叶催陈叶，流水前波让后波',
+    verse: '俱往矣，数风流人物，还看今朝',
     hexagram: {
       no: 49,
       name: '泽火革',
@@ -636,8 +597,7 @@ const RAW_WORDS = [
   },
   {
     word: '收',
-    note: '如归港舟',
-    verse: '见好就收，能舍能得',
+    verse: '知足不辱，知止不殆',
     hexagram: {
       no: 60,
       name: '水泽节',
@@ -652,7 +612,6 @@ const RAW_WORDS = [
   },
   {
     word: '散',
-    note: '如风中烟',
     verse: '行到水穷处，坐看云起时',
     hexagram: {
       no: 59,
@@ -668,8 +627,7 @@ const RAW_WORDS = [
   },
   {
     word: '敛',
-    note: '如匣中剑',
-    verse: '韬光养晦，以待天时',
+    verse: '十年磨一剑，霜刃未曾试',
     hexagram: {
       no: 12,
       name: '天地否',
@@ -684,7 +642,6 @@ const RAW_WORDS = [
   },
   {
     word: '宽',
-    note: '如无边海',
     verse: '海纳百川，有容乃大',
     hexagram: {
       no: 19,
@@ -700,7 +657,6 @@ const RAW_WORDS = [
   },
   {
     word: '实',
-    note: '如压舱石',
     verse: '纸上得来终觉浅，绝知此事要躬行',
     hexagram: {
       no: 37,
@@ -716,7 +672,6 @@ const RAW_WORDS = [
   },
   {
     word: '灵',
-    note: '如林间鹿',
     verse: '心有灵犀一点通',
     hexagram: {
       no: 42,
@@ -732,7 +687,6 @@ const RAW_WORDS = [
   },
   {
     word: '笃',
-    note: '如登山人',
     verse: '世上无难事，只要肯登攀',
     hexagram: {
       no: 46,
@@ -748,7 +702,6 @@ const RAW_WORDS = [
   },
   {
     word: '达',
-    note: '如过岭风',
     verse: '穷则独善其身，达则兼济天下',
     hexagram: {
       no: 26,
@@ -764,8 +717,7 @@ const RAW_WORDS = [
   },
   {
     word: '诚',
-    note: '如无瑕玉',
-    verse: '精诚所至，金石为开',
+    verse: '桃李不言，下自成蹊',
     hexagram: {
       no: 61,
       name: '风泽中孚',
@@ -780,7 +732,6 @@ const RAW_WORDS = [
   },
   {
     word: '畅',
-    note: '如江上风',
     verse: '鹰击长空，鱼翔浅底，万类霜天竞自由',
     hexagram: {
       no: 8,
@@ -796,7 +747,6 @@ const RAW_WORDS = [
   },
   {
     word: '醒',
-    note: '如破晓钟',
     verse: '悟已往之不谏，知来者之可追',
     hexagram: {
       no: 51,
@@ -812,7 +762,6 @@ const RAW_WORDS = [
   },
   {
     word: '净',
-    note: '如荷叶露',
     verse: '出淤泥而不染，濯清涟而不妖',
     hexagram: {
       no: 18,
@@ -828,8 +777,7 @@ const RAW_WORDS = [
   },
   {
     word: '融',
-    note: '如春江水',
-    verse: '各美其美，美美与共',
+    verse: '海内存知己，天涯若比邻',
     hexagram: {
       no: 13,
       name: '天火同人',
@@ -844,7 +792,6 @@ const RAW_WORDS = [
   },
   {
     word: '恒',
-    note: '如北极星',
     verse: '不积跬步，无以至千里',
     hexagram: {
       no: 32,
@@ -860,7 +807,6 @@ const RAW_WORDS = [
   },
   {
     word: '谦',
-    note: '如熟稻穗',
     verse: '满招损，谦受益',
     hexagram: {
       no: 15,
@@ -876,7 +822,6 @@ const RAW_WORDS = [
   },
   {
     word: '素',
-    note: '如新落雪',
     verse: '人间有味是清欢',
     hexagram: {
       no: 22,
@@ -892,7 +837,6 @@ const RAW_WORDS = [
   },
   {
     word: '健',
-    note: '如千里马',
     verse: '踏遍青山人未老，风景这边独好',
     hexagram: {
       no: 1,
@@ -908,7 +852,6 @@ const RAW_WORDS = [
   },
   {
     word: '忍',
-    note: '如鞘中刀',
     verse: '小不忍则乱大谋',
     hexagram: {
       no: 41,
@@ -924,7 +867,6 @@ const RAW_WORDS = [
   },
   {
     word: '悟',
-    note: '如破晓光',
     verse: '不经一番寒彻骨，怎得梅花扑鼻香',
     hexagram: {
       no: 39,
@@ -940,7 +882,6 @@ const RAW_WORDS = [
   },
   {
     word: '安',
-    note: '如归林鸟',
     verse: '此心安处是吾乡',
     hexagram: {
       no: 63,
@@ -956,7 +897,6 @@ const RAW_WORDS = [
   },
   {
     word: '觉',
-    note: '如早春风',
     verse: '竹外桃花三两枝，春江水暖鸭先知',
     hexagram: {
       no: 44,
@@ -972,7 +912,6 @@ const RAW_WORDS = [
   },
   {
     word: '容',
-    note: '如万里天',
     verse: '海阔凭鱼跃，天高任鸟飞',
     hexagram: {
       no: 7,
@@ -988,7 +927,6 @@ const RAW_WORDS = [
   },
   {
     word: '活',
-    note: '如山涧水',
     verse: '问渠那得清如许，为有源头活水来',
     hexagram: {
       no: 29,
@@ -1004,7 +942,6 @@ const RAW_WORDS = [
   },
   {
     word: '顺',
-    note: '如顺风帆',
     verse: '好风凭借力，送我上青云',
     hexagram: {
       no: 17,
@@ -1020,7 +957,6 @@ const RAW_WORDS = [
   },
   {
     word: '盈',
-    note: '如八分茶',
     verse: '花看半开，酒饮微醺',
     hexagram: {
       no: 55,

@@ -50,7 +50,6 @@
       <block wx:if="{{popupFace !== 'hexagram'}}">
         <view class="wp-eyebrow">每日一字</view>
         <view class="wp-word">{{dailyWord.word}}</view>
-        <view class="wp-note" wx:if="{{dailyWord.note}}">「{{dailyWord.note}}」</view>
         <view class="wp-divider"></view>
         <view class="wp-verse">{{dailyWord.verse}}</view>
         <view class="wp-actions" wx:if="{{dailyWord.hexagram}}">

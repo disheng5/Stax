@@ -30,7 +30,7 @@ Component({
   methods: {
     onLongPress() {
       const yw = getYesterdayWord(this.data.openid)
-      this.setData({ showYesterday: true, yesterdayWord: yw.word, yesterdayNote: yw.note })
+      this.setData({ showYesterday: true, yesterdayWord: yw.word, yesterdayNote: yw.verse || '' })
       setTimeout(() => this.setData({ showYesterday: false }), 2500)
     }
   }
