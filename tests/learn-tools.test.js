@@ -195,4 +195,16 @@ const seasonCfg = JSON.parse(
 )
 assert.strictEqual(seasonCfg.triggers[0].name, 'settleExpiredSeasons', 'settleSeason 定时触发器不可丢失')
 
+// Nodejs16.13 运行时兼容锁核验：防止 wx-server-sdk 间接拉取要求 Node>=22 的 sax@2.x 导致 145 启动崩溃
+const cfRoot = path.resolve(__dirname, '../cloudfunctions')
+for (const fn of fs.readdirSync(cfRoot)) {
+  const pkgFile = path.join(cfRoot, fn, 'package.json')
+  if (!fs.existsSync(pkgFile)) continue
+  const pkg = JSON.parse(fs.readFileSync(pkgFile, 'utf8'))
+  assert(
+    pkg.dependencies && /^1\./.test(pkg.dependencies.sax || ''),
+    `${fn}/package.json 必须在 dependencies 中锁定 sax 1.x 以兼容云端 Nodejs16.13`
+  )
+}
+
 console.log('learn-tools.test.js passed')

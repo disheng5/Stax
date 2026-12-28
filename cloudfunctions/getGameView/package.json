@@ -4,6 +4,10 @@
   "description": "记录详情按身份裁剪（只读，新分享直达）",
   "main": "index.js",
   "dependencies": {
-    "wx-server-sdk": "~3.0.0"
+    "wx-server-sdk": "~3.0.0",
+    "sax": "1.6.1"
+  },
+  "overrides": {
+    "sax": "1.6.1"
   }
 }

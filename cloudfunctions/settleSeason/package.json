@@ -4,7 +4,8 @@
   "description": "",
   "main": "index.js",
   "dependencies": {
-    "wx-server-sdk": "~3.0.0"
+    "wx-server-sdk": "~3.0.0",
+    "sax": "1.6.1"
   },
   "triggers": [
     {
@@ -12,5 +13,8 @@
       "type": "timer",
       "config": "0 0 0 * * * *"
     }
-  ]
+  ],
+  "overrides": {
+    "sax": "1.6.1"
+  }
 }
