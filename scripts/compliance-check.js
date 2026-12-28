@@ -1,9 +1,27 @@
 #!/usr/bin/env node
-// scripts/compliance-check.js — 合规扫描（仅报赌博/赢钱/赌资/虚拟筹码买卖；术语词典里的 bet/blind 不计）
+// scripts/compliance-check.js — 合规扫描（涉赌与封建迷信占卜敏感词拦截）
 const fs = require('fs')
 const path = require('path')
 
-const BLACKLIST = ['赌博', '赢钱', '赌资', '虚拟筹码买卖']
+const BLACKLIST = [
+  '赌博',
+  '赢钱',
+  '赌资',
+  '虚拟筹码买卖',
+  '算卦',
+  '算命',
+  '占卜',
+  '起卦',
+  '摇卦',
+  '排盘',
+  '解签',
+  '测吉凶',
+  '大吉',
+  '大凶',
+  '财运',
+  '牌运',
+  '改运'
+]
 // 出现在反向声明或合规负向测试的允许位置（白名单）
 // 命中规则：文件路径完全匹配 + 当前行包含 context 之一
 const ALLOW = [
@@ -13,7 +31,8 @@ const ALLOW = [
   { file: 'docs/RELEASE_CHECKLIST.md', contexts: ['grep -RIn', '反向声明', '严禁用于赌博活动'] },
   { file: 'miniprogram/app.js', contexts: ['严禁用于任何形式的赌博活动'] },
   { file: 'miniprogram/packageLearn/pages/about/about.wxml', contexts: ['严禁用于任何形式的赌博活动'] },
-  { file: 'tests/game-name.test.js', contexts: ['今晚赢钱'] }
+  { file: 'tests/game-name.test.js', contexts: ['今晚赢钱'] },
+  { file: 'tests/daily-word.test.js', contexts: ["'大吉'", "'大凶'", "'算卦'", "'占卜'", "'财运'", "'牌运'"] }
 ]
 
 function walk(dir, acc = []) {

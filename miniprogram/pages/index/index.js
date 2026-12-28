@@ -19,8 +19,10 @@ Page(require('../../utils/live-view.js').liveGamesPage({
     myStats: null,
     myOpenid: '',
     quote: { text: '', from: '' },
-    dailyWord: { word: '', note: '', date: '', verse: '' },
-    showWordPopup: false
+    dailyWord: { word: '', note: '', date: '', verse: '', hexagram: null },
+    showWordPopup: false,
+    popupFace: 'word',
+    hexAnimating: false
   },
 
   onLoad() {
@@ -136,10 +138,22 @@ Page(require('../../utils/live-view.js').liveGamesPage({
   },
   noop() {},
   onTapDailyWord() {
-    this.setData({ showWordPopup: true })
+    this.setData({ showWordPopup: true, popupFace: 'word', hexAnimating: false })
+  },
+  onFlipWordPopup() {
+    const toHex = this.data.popupFace !== 'hexagram'
+    if (toHex && typeof wx !== 'undefined' && typeof wx.vibrateShort === 'function') {
+      try {
+        wx.vibrateShort({ type: 'light' })
+      } catch (_) {}
+    }
+    this.setData({
+      popupFace: toHex ? 'hexagram' : 'word',
+      hexAnimating: toHex
+    })
   },
   onHideWordPopup() {
-    this.setData({ showWordPopup: false })
+    this.setData({ showWordPopup: false, popupFace: 'word', hexAnimating: false })
   },
 
   onOpenGame(e) {
