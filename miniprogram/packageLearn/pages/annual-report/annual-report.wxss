@@ -1149,3 +1149,27 @@ page {
   padding-left: 44rpx;
   padding-right: 44rpx;
 }
+
+/* 短屏机型（如 iPhone SE / 分屏窗口）自适应压缩间距，确保 6 幕均零裁切 */
+@media (max-height: 710px) {
+  .overline { margin-bottom: 16rpx; }
+  .cover-giant-year { font-size: 138rpx; }
+  .giant-focus { font-size: 74rpx; margin-bottom: 8rpx; }
+  .giant-focus--name { font-size: 68rpx; }
+  .persona-title { font-size: 68rpx; }
+  .hook-sub { margin-bottom: 20rpx; }
+  .horizon-chart { height: 112rpx; }
+  .glass-stage { padding: 20rpx 22rpx 18rpx; margin-bottom: 16rpx; }
+  .vinyl-list { gap: 8rpx; margin-bottom: 16rpx; }
+  .vinyl-row { padding: 14rpx 20rpx; }
+  .trio-metrics { padding: 18rpx 12rpx; margin-bottom: 14rpx; }
+  .honor-badges { gap: 8rpx; margin-bottom: 14rpx; }
+  .foil-ticket { padding: 22rpx 30rpx 20rpx; }
+  .poster-inner-frame { padding: 20rpx 22rpx 16rpx; }
+  .pc-word { font-size: 108rpx; }
+  .pc-verse { margin-bottom: 14rpx; }
+  .pc-verse-line { font-size: 26rpx; }
+  .pc-hex { padding: 14rpx 0 12rpx; margin-bottom: 12rpx; }
+  .pc-reason { margin-bottom: 14rpx; font-size: 22rpx; }
+  .finale-actions { margin-top: 18rpx; }
+}
