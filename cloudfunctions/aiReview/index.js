@@ -84,7 +84,7 @@ function pick(arr) {
 }
 
 // ===== 规则模板（中性、人文，不羞辱、不公开他人低谷，<= 320 字） =====
-// 措辞规范同 getMyAnalytics.note：可陈述中性群体事实（时长/人数/MVP/补码总量），
+// 措辞规范同 getMyAnalytics.note：可陈述中性群体事实（时长/人数/MVP/追加总量），
 // 本人数据只谈本人；不出现「最大输家/独吞/学费/ATM/别硬刚」等施压或贬损表达。
 function templateReview(f) {
   const lines = []
@@ -113,9 +113,9 @@ function templateReview(f) {
   }
 
   if (f.totalRebuys >= f.playerCount) {
-    lines.push(`全场补了 ${f.totalRebuys} 次码，牌局节奏偏活跃，大家都愿意再试试手感。`)
+    lines.push(`全场共追加了 ${f.totalRebuys} 份积分，对局节奏偏活跃，大家都愿意多切磋几轮。`)
   } else if (f.totalRebuys === 0) {
-    lines.push('全场零补码，整体偏稳健——稳定本身也是一种风格。')
+    lines.push('全场零追加，整体偏稳健——稳定本身也是一种风格。')
   }
 
   if (f.me) {

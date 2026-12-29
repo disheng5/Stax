@@ -891,7 +891,7 @@ Page({
               : player.currentStack || 0
         const finalStack = Number(val || 0)
         if (finalStack < 0) {
-          wx.showToast({ title: '筹码不能小于 0', icon: 'none' })
+          wx.showToast({ title: '积分不能小于 0', icon: 'none' })
           return
         }
         // 乐观上屏：最后一位结算时直接呈现终局；失败立即回滚。

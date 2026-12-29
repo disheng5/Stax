@@ -1,9 +1,9 @@
 // utils/annual-report.js —— 个人年度手记（纯本地同步计算、多年度分卷、客观理性善意）
 // 融合「全员年度年鉴 & 强度分析」核心高价值维度：
 // 1. 年度首尾时光胶囊（初局与收官局名称、跨越日夜数、累计总手数）
-// 2. 牌局强度指数（常态基准 50：人均手数 35% + 盈亏标准差 35% + 补码速率 20% + 首尾极差 10%）、登场均强度与亲历巅峰战
+// 2. 牌局强度指数（常态基准 50：人均手数 35% + 盈亏标准差 35% + 追加速率 20% + 首尾极差 10%）、登场均强度与亲历巅峰战
 // 3. 个人 1—9 号黄金座次实测谱（各号位胜率、夺冠数与个人天选宝座）
-// 4. 桌边硬核单项印记（一手取胜、夺魁效率、现役/最长连胜、跨凌晨场次、补码逆风翻盘、单手续航、精准平局、主理组局）
+// 4. 桌边硬核单项印记（一手取胜、夺魁效率、现役/最长连胜、跨凌晨场次、逆风翻盘、单手续航、精准平局、主理组局）
 // 5. 水上收官 / 水下蓄力温润水位定调与三维度理性复盘（含高低烈度大局适应力对比）
 
 const { WORDS } = require('./dailyWord.js')
@@ -13,7 +13,7 @@ const GENERIC_NICKNAMES = new Set(['玩家', '庄家', '微信用户', '未设�
 const WEEKDAY_NAMES = ['周日', '周一', '周二', '周三', '周四', '周五', '周六']
 const WORD_BY_CHAR = Object.fromEntries(WORDS.map(item => [item.word, item]))
 
-// 与《游戏战绩与强度分析》严格一致的四因子常态基准中位数（无量纲买入份数比，跨盲注级别通用，常态 = 50）
+// 与《游戏战绩与强度分析》严格一致的四因子常态基准中位数（无量纲投入份数比，跨积分规格通用，常态 = 50）
 const INTENSITY_BASELINES = [6.0, 4.161672, 0.85141, 8.432]
 
 function _wxStorage() {
@@ -346,7 +346,7 @@ function _pickAnnualWord(ctx) {
     personaTitle = '逆风执炬'
     personaSub = '被动不乱阵脚，善于后程翻盘'
     pool = ['韧', '明', '活', '破', '觉', '锐']
-    reason = '多次在补码被动局面下稳住心神打回水上，逆风里更见硬朗韧劲。'
+    reason = '多次在追加投入的被动局面下稳住心神打回水上，逆风里更见硬朗韧劲。'
   } else {
     archetype = 'poised'
     personaTitle = '暮松守志'
@@ -891,7 +891,7 @@ function buildAnnualReport(games, openid, options = {}) {
         : `${oneBulletWins} 次仅靠 1 手取胜`
     )
   } else if (oneBulletWins === 1 && oneBulletMvps === 1) {
-    personalBadges.push('1 次仅靠 1 手初始买入夺冠')
+    personalBadges.push('1 次仅凭首份积分夺冠')
   }
   if (mvpCount >= 2) {
     const perMvp = (totalGames / mvpCount).toFixed(1)
@@ -901,7 +901,7 @@ function buildAnnualReport(games, openid, options = {}) {
     )
   }
   if (comebackWins >= 2) {
-    personalBadges.push(`${comebackWins} 次补码逆风翻盘`)
+    personalBadges.push(`${comebackWins} 次逆风翻盘收正`)
   }
   if (hostCount >= 3) {
     personalBadges.push(`组局主理 ${hostCount} 场`)
@@ -1086,7 +1086,7 @@ function buildAnnualReport(games, openid, options = {}) {
       const note = `常规强度局（<75）你胜率达 ${calmWr}%，而在强度 75+ 的深水激战局降至 ${fierceWr}%；桌面大幅膨胀时更宜避开边缘高波动对抗。`
       mirror.push({ tag: '烈度', text: note, maskedText: note })
     } else if (calmGames.length >= 2 && fierceGames.length >= 2 && fierceWr - calmWr >= 15) {
-      const note = `强度 75+ 的高烈度硬仗你胜率达 ${fierceWr}%（高于常规局的 ${calmWr}%），大底池博弈时的抗压与价值判断是你的强项。`
+      const note = `强度 75+ 的高烈度硬仗你胜率达 ${fierceWr}%（高于常规局的 ${calmWr}%），高强度对抗下的抗压与价值判断是你的强项。`
       mirror.push({ tag: '烈度', text: note, maskedText: note })
     } else if (shortGames.length >= 2 && longGames.length >= 2 && shortWr - longWr >= 18) {
       const note = `4.5 小时内场次胜率 ${shortWr}%，而超 4.5 小时持久局降至 ${longWr}%；后半夜精力下降时建议主动收紧起手范围。`

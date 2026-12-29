@@ -5,7 +5,7 @@
   </view>
   <view class="card entry" bindtap="onChart">
     <view class="title">起手参考</view>
-    <view class="desc text-sub">13×13 位置动态范围与 3-Bet 常见胜率</view>
+    <view class="desc text-sub">13×13 顺位组合强度矩阵速查</view>
   </view>
   <view class="card entry" bindtap="onOdds">
     <view class="title">概率计算器</view>
@@ -13,6 +13,6 @@
   </view>
   <view class="card entry" bindtap="onRules">
     <view class="title">规则速览</view>
-    <view class="desc text-sub">从盲注到 showdown 一文看懂</view>
+    <view class="desc text-sub">流程、牌型大小与桌边礼仪速览</view>
   </view>
 </view>

@@ -7,6 +7,6 @@
 维护日期：2026-12-29。
 
 - 优先级：数据准确 > 体验 > 性能；完整缓存一次呈现、全部流水、静默校准不能退化。
-- 当前能力与待发版本状态以 [README](README.md) 和 [RELEASE_0.3.8](docs/RELEASE_0.3.8.md) 为入口，不把本地提交直接等同于已上线。
+- 当前能力与待发版本状态以 [README](README.md) 和 [RELEASE_0.3.9](docs/RELEASE_0.3.9.md) 为入口，不把本地提交直接等同于已上线。
 - 云资源、超时配置与旧客户端权限边界见 [CLOUD_SETUP](docs/CLOUD_SETUP.md)；发版按 [RELEASE_CHECKLIST](docs/RELEASE_CHECKLIST.md) 验收。
 - 统计纯函数的前后端镜像（如 `derived-stats.js`、`analytics.js`、`stats.js`、`trend-note.js`）修改时必须同步维护。未经明确确认，不部署云函数、不执行 `seedTerms` 或改写生产数据。

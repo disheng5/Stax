@@ -28,7 +28,7 @@
       </view>
       <view class="result-item">
         <view class="result-num text-gold">{{result.tieRate}}%</view>
-        <view class="text-sub">平分底池</view>
+        <view class="text-sub">平局均分</view>
       </view>
       <view class="result-item">
         <view class="result-num text-danger">{{result.loseRate}}%</view>

@@ -1,9 +1,9 @@
-// pages/learn-hand-chart/learn-hand-chart.js — 起手参考（蓝墨实战版：13×13 位置动态矩阵 + 应对与胜率速记）
+// pages/learn-hand-chart/learn-hand-chart.js — 起手参考（蓝墨版：13×13 位置组合强度矩阵）
 const RANKS = ['A', 'K', 'Q', 'J', 'T', '9', '8', '7', '6', '5', '4', '3', '2']
 
 const HAND_SCORES = {}
 ;(function buildScores() {
-  // 依据 8-9 人桌位置纪律精细分级（与桌边手记 UTG -> MP/HJ -> CO -> BTN 范围对齐）
+  // 依据 8-9 人桌顺位次序精细分级
   const bands = [
     [6.0, ['AA', 'KK', 'QQ', 'AKs']],
     [5.0, ['JJ', 'TT', '99', 'AQs', 'AJs', 'ATs', 'KQs', 'AKo']],
@@ -73,15 +73,15 @@ const POSITIONS_BY_COUNT = {
 }
 
 const POS_NAMES = {
-  UTG: '枪口前位（极严）',
-  'UTG+1': '前位（紧守）',
-  MP: '中前位（稳健）',
-  'MP+1': '中位（渐宽）',
-  HJ: '劫持位（展开）',
-  CO: '关煞位（主动）',
-  BTN: '按钮位（最佳位置）',
-  SB: '小盲位（翻后先表态，少平跟）',
-  BB: '大盲位（按赔率防守单次开池）'
+  UTG: '早期首位（极严）',
+  'UTG+1': '早期次位（紧守）',
+  MP: '中前顺位（稳健）',
+  'MP+1': '中间顺位（渐宽）',
+  HJ: '中后顺位（展开）',
+  CO: '后位次席（主动）',
+  BTN: '按钮末席（视野最佳）',
+  SB: '起始前席（后程先表态，宜精简）',
+  BB: '起始末席（首轮闭合表态）'
 }
 
 const POS_THRESHOLD = {
@@ -99,88 +99,32 @@ const POS_THRESHOLD = {
 const TIER_META = {
   premium: {
     label: '核心强牌',
-    advice: '全位置标准加注开池；面对 3-Bet 或深筹施压仍具核心竞争力，重在打足价值。'
+    advice: '全顺位优先选用；基础牌力扎实，后续公共牌阶段成牌结构清晰。'
   },
   strong: {
-    label: '主力开池',
-    advice: '全位置可主动加注；若遇前位紧范围 3-Bet 注意控池，对后位宽开可主动再加注。'
+    label: '主力优选',
+    advice: '多数顺位具备稳定竞争力；面对前位极紧范围时保持审慎判断。'
   },
   playable: {
-    label: '顺位可玩',
-    advice: '具备高牌、同花或连张潜力，当前位置适合加注进池；若遭后位大额 3-Bet 需审慎取舍。'
+    label: '顺位可选',
+    advice: '具备高张、同花或连张组合潜力，适合在行动次序占优时参与。'
   },
   marginal: {
-    label: '位置投机',
-    advice: '仅宜在有利位置或盲注低成本防守；小对挖暗三需有效后手 ≥ 跟注额 10–12 倍。'
+    label: '后位观察',
+    advice: '仅宜在末位信息充分时灵活选用；前位或多人同场时优先舍弃。'
   },
   trash: {
-    label: '建议弃牌',
-    advice: '缺乏高牌压制、坚果同花与连张潜力，失位或多人池易受踢脚压制，果断弃牌守住纪律。'
+    label: '建议放弃',
+    advice: '缺乏高张优势、同花与连张连接度，后程易受次张差距制约，建议果断放弃。'
   }
 }
 
 const LEGEND = [
   { tier: 'premium', label: '核心强牌' },
-  { tier: 'strong', label: '主力开池' },
-  { tier: 'playable', label: '顺位可玩' },
-  { tier: 'marginal', label: '位置投机' },
-  { tier: 'trash', label: '建议弃牌' }
-]
-
-const EQUITY_NOTES = [
-  {
-    title: '高对 vs 低对',
-    sample: 'AA vs KK · QQ vs 88',
-    ratio: '81% : 19%',
-    note: '约四一开，低对基本只能靠约 11.8% 概率击中三条反超'
-  },
-  {
-    title: '同级踢脚压制',
-    sample: 'AK vs AQ · AQ vs AJ',
-    ratio: '74% : 26%',
-    note: '共用同一顶张时弱踢脚极易陷入反向赔率，遇再加注优先弃弱杂色高牌'
-  },
-  {
-    title: '对子 vs 单高张',
-    sample: 'TT vs A9s · JJ vs KQs',
-    ratio: '70% : 30%',
-    note: '仅一张高牌能直接反超对子，对子方占据明显主动'
-  },
-  {
-    title: '两高张 vs 同花连张',
-    sample: 'AKo vs JTs · AQo vs 98s',
-    ratio: '62% : 38%',
-    note: '未成对高牌虽领先，但同花连张仍保有近四成成牌空间'
-  },
-  {
-    title: '对子 vs 两高张（跑马）',
-    sample: 'QQ vs AKo · 88 vs AKs',
-    ratio: '54% : 46%',
-    note: '经典接近五五开；深筹翻前不宜盲目打光，短码则视池底赔率决断'
-  }
-]
-
-const DEFENSE_RULES = [
-  {
-    tag: '主动 3-Bet 尺度',
-    action: '有位 3–3.5x · 失位 4x+',
-    desc: '池内每多 1 名平跟者额外 +1x 开池额，压缩后位投机牌的入池赔率。'
-  },
-  {
-    tag: '深筹（100BB+）遇 4-Bet',
-    action: '聚焦 QQ+ / AK',
-    desc: '深筹多轮重加注范围高度浓缩，中对（TT/JJ）与 AQo 宜及时收手，避免高位受制。'
-  },
-  {
-    tag: '遇再加注防同级压制',
-    action: '弃次级杂色高牌',
-    desc: 'AJo / ATo / KQo 等杂色牌遇 3-Bet 缺乏同花反超潜力，命中顶对也常输踢脚。'
-  },
-  {
-    tag: '小对博暗三前提',
-    action: '有效后手 ≥ 10–12 倍',
-    desc: '翻牌中暗三概率约 11.8%（约 8.5 次中 1 次），后手深度足够才具备隐含回报。'
-  }
+  { tier: 'strong', label: '主力优选' },
+  { tier: 'playable', label: '顺位可选' },
+  { tier: 'marginal', label: '后位观察' },
+  { tier: 'trash', label: '建议放弃' }
 ]
 
 function getTier(hand, position, playerCount) {
@@ -188,7 +132,7 @@ function getTier(hand, position, playerCount) {
   if (score <= 1) return 'trash'
   if (score >= 6) return 'premium'
   const baseCutoff = POS_THRESHOLD[position] || 3.1
-  // 以 8 人桌为基准：人越少同位置略放宽，9 人满桌略收紧
+  // 以 8 人桌为基准：人越少同顺位略放宽，9 人满桌略收紧
   const cutoff = baseCutoff + (playerCount - 8) * 0.12
   if (score >= Math.max(cutoff + 0.8, 5)) return 'strong'
   if (score >= cutoff) return 'playable'
@@ -203,22 +147,22 @@ function buildHandDetail(hand, tier, position) {
   const r2 = hand[1]
   let feature = '杂色非连张'
   if (isPair) {
-    feature = '口袋对子（169 手中占 6 种组合）'
+    feature = '口袋对子（169 种起手类型中占 6 种花色组合）'
   } else if (isSuited) {
-    feature = '同花组合（4 种花色组合，成花潜力更佳）'
+    feature = '同花组合（4 种花色组合，同花连接度更佳）'
   } else {
-    feature = '杂色组合（12 种花色组合，更重高牌踢脚）'
+    feature = '杂色组合（12 种花色组合，更依赖高张点数）'
   }
 
   let extra = ''
   if (isPair && ['55', '44', '33', '22', '66', '77'].includes(hand)) {
-    extra = '翻牌击中暗三条概率约 11.8%，跟注前确认有效后手不少于跟注额 10–12 倍。'
+    extra = '翻牌组成三条的数学概率约 11.8%，未提升时牌面抗压较弱，宜看重顺位条件。'
   } else if (isSuited && r1 === 'A' && ['5', '4', '3', '2'].includes(r2)) {
-    extra = '兼具 A 阻断效应、小顺子连接性与坚果同花潜力，比 A7o–A2o 杂色牌更具可玩性。'
+    extra = '兼具 A 高张阻断、低顺连接性与最大同花潜力，结构优于 A7o–A2o 等弱杂色牌。'
   } else if (!isPair && !isSuited && ['AJo', 'ATo', 'KQo', 'KJo', 'QJo'].includes(hand)) {
-    extra = '单次开池可正常进攻；一旦遭遇紧手 3-Bet 再加注，谨防被更强踢脚同级压制。'
+    extra = '后位具备良好高张基础；若前位表现出极强牌力，需留意共用顶张时的次张差距。'
   } else if (isSuited && Math.abs(RANKS.indexOf(r1) - RANKS.indexOf(r2)) === 1) {
-    extra = '同花连张适合在有位置、深后手时入池，借助花顺双抽在翻后掌握主动。'
+    extra = '同花连张适合在后位选用，依靠同花与顺子双重成牌路径拓展空间。'
   }
 
   const base = TIER_META[tier].advice
@@ -244,7 +188,6 @@ function calcOpenRatio(matrix) {
 
 Page({
   data: {
-    tab: 'matrix',
     matrix: [],
     legend: LEGEND,
     picked: null,
@@ -253,18 +196,11 @@ Page({
     posDesc: POS_NAMES.CO,
     openRatio: '0.0',
     positions: POSITIONS_BY_COUNT[8],
-    playerCounts: [2, 3, 4, 5, 6, 7, 8, 9],
-    equityNotes: EQUITY_NOTES,
-    defenseRules: DEFENSE_RULES
+    playerCounts: [2, 3, 4, 5, 6, 7, 8, 9]
   },
 
   onLoad() {
     this._buildMatrix()
-  },
-
-  onTabChange(e) {
-    const tab = e.currentTarget.dataset.tab
-    if (tab && tab !== this.data.tab) this.setData({ tab })
   },
 
   onPlayerCountChange(e) {

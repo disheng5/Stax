@@ -154,7 +154,7 @@ assert.strictEqual(report2026.totalGames, 5, '已删除记录不得计入年度�
 assert.strictEqual(report2026.highlights.totalProfit, -1800)
 assert.strictEqual(report2026.highlights.highlightGame.valueText, '+1200', '即使全年总分水下也能提取个人高光代表局')
 assert.strictEqual(report2026.highlights.mvpCount, 3, '应准确统计当场最高正分头名(MVP)次数')
-assert.strictEqual(report2026.highlights.comebackWins, 1, '应统计补码(>=2手)后逆转收正的场次')
+assert.strictEqual(report2026.highlights.comebackWins, 1, '应统计追加(>=2手)后逆转收正的场次')
 assert.strictEqual(report2026.companionship.uniqueFriendsCount, 3, '应统计全年同席不同好友人数')
 assert(report2026.companionship.hoursPerHandText.includes('h/手'), '应提炼单手平均桌面续航时长')
 assert.strictEqual(report2026.timeline.monthlyBars.length, 12, '应生成完整 12 个月轨迹柱图数据')

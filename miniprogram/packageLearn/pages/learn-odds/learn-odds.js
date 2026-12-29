@@ -6,8 +6,8 @@ const SIM_COUNT = 10000
 const PRESETS = [
   {
     key: 'coinflip',
-    label: '对子跑马',
-    desc: 'QQ vs AKs（翻前经典近五五开）',
+    label: '对子对高张',
+    desc: 'QQ vs AKs（经典近五五开概率分布）',
     myCards: ['Q♠', 'Q♥'],
     oppCards: ['A♠', 'K♠'],
     board: ['', '', '', '', ''],
@@ -15,8 +15,8 @@ const PRESETS = [
   },
   {
     key: 'dominated',
-    label: '踢脚压制',
-    desc: 'AKo vs AQo（同顶张弱踢脚受制）',
+    label: '次张压制',
+    desc: 'AKo vs AQo（共用顶张时的次张差距）',
     myCards: ['A♠', 'K♦'],
     oppCards: ['A♥', 'Q♣'],
     board: ['', '', '', '', ''],
@@ -24,8 +24,8 @@ const PRESETS = [
   },
   {
     key: 'top_vs_fd',
-    label: '顶对 vs 花抽',
-    desc: '顶对顶踢脚面对 9 张同花听牌',
+    label: '顶对 vs 同花听',
+    desc: '顶对强次张面对 9 张同花补牌',
     myCards: ['A♥', 'K♣'],
     oppCards: ['Q♠', 'J♠'],
     board: ['K♠', '7♠', '2♦', '', ''],
@@ -33,8 +33,8 @@ const PRESETS = [
   },
   {
     key: 'top_vs_combo',
-    label: '顶对 vs 双抽',
-    desc: '15 张补牌的花顺双抽翻牌圈略占优',
+    label: '顶对 vs 顺花双听',
+    desc: '15 张补牌的顺花组合在翻牌阶段略占优',
     myCards: ['A♣', 'K♦'],
     oppCards: ['J♠', 'T♠'],
     board: ['K♠', 'Q♠', '4♥', '', ''],
@@ -42,8 +42,8 @@ const PRESETS = [
   },
   {
     key: 'set_vs_twopair',
-    label: '暗三 vs 顶两对',
-    desc: '翻牌冤家牌：暗三条大幅领先顶两对',
+    label: '三条 vs 顶两对',
+    desc: '经典成牌对比：三条明显领先顶两对',
     myCards: ['7♠', '7♥'],
     oppCards: ['A♠', 'K♦'],
     board: ['A♦', 'K♣', '7♣', '', ''],

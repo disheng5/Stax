@@ -966,8 +966,8 @@ const handlers = {
       )
     }
     if (totalRebuys >= facts.playerCount)
-      lines.push(`全场补了 ${totalRebuys} 次码，牌局节奏偏活跃，大家都愿意再试试手感。`)
-    else if (totalRebuys === 0) lines.push('全场零补码，整体偏稳健——稳定本身也是一种风格。')
+      lines.push(`全场共追加了 ${totalRebuys} 份积分，对局节奏偏活跃，大家都愿意多切磋几轮。`)
+    else if (totalRebuys === 0) lines.push('全场零追加，整体偏稳健——稳定本身也是一种风格。')
     if (me) {
       const v = me.finalProfit ?? me.profit
       if (v > 0) lines.push(`你今晚 +${v}，是不错的一晚。可以留意哪一手的放弃事后觉得最正确。`)
@@ -1036,11 +1036,11 @@ const handlers = {
       concept: `💡 「${term.termEn} / ${term.termCn}」内功心法：`
     }
     const insights = {
-      rule: `${term.definition}\n\n💬 通俗讲，这就是德州扑克的"游戏规则"，不懂这个根本玩不起来。${term.example ? `\n\n🎯 比如：${term.example}` : ''}`,
-      action: `${term.definition}\n\n💬 什么时候用？看场面、看对手、看位置——三件事齐活儿才能打出 +EV 的决定。${term.example ? `\n\n🎯 真实场景：${term.example}` : ''}`,
-      position: `${term.definition}\n\n💬 位置就是德州的"金钱本身"——前位是地狱，后位是天堂，按钮位是 GOAT。${term.example ? `\n\n🎯 比如：${term.example}` : ''}`,
-      hand: `${term.definition}\n\n💬 拿到这手牌别上头——位置、人数、对手风格三件事先想清楚，再决定要不要投。${term.example ? `\n\n🎯 比如：${term.example}` : ''}`,
-      concept: `${term.definition}\n\n💬 这是高手和新手的分水岭，懂这个能让你少输一半的钱。${term.example ? `\n\n🎯 比如：${term.example}` : ''}`
+      rule: `${term.definition}\n\n💬 通俗讲，这是桌面流转的基础刻度。先把阶段次序与比牌逻辑理顺，观察整局推演就会非常清晰。${term.example ? `\n\n🎯 场景示例：${term.example}` : ''}`,
+      action: `${term.definition}\n\n💬 每个表态动作都在权衡顺位、人数与公共牌面结构，三者结合才能保持稳健节奏。${term.example ? `\n\n🎯 场景示例：${term.example}` : ''}`,
+      position: `${term.definition}\n\n💬 行动次序决定了你能先观察到多少公开信息——越靠后表态，判断的依据往往越充分。${term.example ? `\n\n🎯 场景示例：${term.example}` : ''}`,
+      hand: `${term.definition}\n\n💬 看一手组合不只看当下点数，更要看它在公共牌展开后的连接上限与次张强弱。${term.example ? `\n\n🎯 场景示例：${term.example}` : ''}`,
+      concept: `${term.definition}\n\n💬 短期一两局看偶然，长期复盘看概率与范围。理解背后的组合数学，心态自然更平和从容。${term.example ? `\n\n🎯 场景示例：${term.example}` : ''}`
     }
     return {
       ok: true,

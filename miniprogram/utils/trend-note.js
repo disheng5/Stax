@@ -160,7 +160,7 @@ function buildTrendNote(signals) {
       } else if (ratio < 0.75) {
         suffix = '，负分场次平均回撤大于正分产出，小胜易被单场大亏抵消。'
       } else if (ratio >= 1.35) {
-        suffix = '，正分场次平均产出明显高于负分回撤，赔率结构稳健。'
+        suffix = '，正分场次平均产出明显高于负分回撤，得分结构稳健。'
       }
       perspective = `正分场均 +${avgWin} / 负分场均 -${avgLoss}（盈亏比 ${ratio.toFixed(2)}）${suffix}`
     } else if (lossCount === 0) {
@@ -172,7 +172,7 @@ function buildTrendNote(signals) {
     perspective = `当前累计 ${sampleCount} 场有效记录，近期单场最高 ${_fmt(signals.recentBest || 0)}、最低 ${_fmt(signals.recentWorst || 0)}。`
   }
 
-  // 3. 深水（补买手数分水岭）
+  // 3. 深水（投入份数分水岭）
   const items = [
     { tag: '走势', text: observation },
     { tag: '结构', text: perspective }

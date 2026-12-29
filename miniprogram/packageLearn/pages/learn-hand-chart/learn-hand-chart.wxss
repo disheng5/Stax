@@ -2,31 +2,6 @@
   padding-bottom: 48rpx;
 }
 
-.mode-tabs {
-  display: flex;
-  background: #E8EEF5;
-  border-radius: var(--radius-md);
-  padding: 6rpx;
-  margin-bottom: 20rpx;
-  gap: 6rpx;
-}
-
-.mode-tab {
-  flex: 1;
-  text-align: center;
-  padding: 14rpx 0;
-  font-size: 25rpx;
-  font-weight: 600;
-  color: #55657E;
-  border-radius: 12rpx;
-}
-
-.mode-tab.active {
-  background: #FFFFFF;
-  color: #15315B;
-  box-shadow: 0 2rpx 8rpx rgba(21, 49, 91, 0.08);
-}
-
 .filter-card {
   padding: 22rpx 24rpx 18rpx;
   margin-bottom: 16rpx;
@@ -114,7 +89,7 @@
   flex-shrink: 0;
 }
 
-/* 蓝墨牌谱五色分级：朱砂印红 -> 深蓝墨 -> 晴海蓝 -> 雅金褐 -> 浅灰底 */
+/* 蓝墨五色分级：朱砂印红 -> 深蓝墨 -> 晴海蓝 -> 雅金褐 -> 浅灰底 */
 .dot.premium,
 .cell.premium,
 .tier-premium {
@@ -217,120 +192,7 @@
   margin-right: 6rpx;
 }
 
-/* 3-Bet 与常见胜率速查 */
-.guide-card {
-  padding: 26rpx 28rpx;
-}
-
-.guide-header {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  padding-bottom: 14rpx;
-  margin-bottom: 14rpx;
-  border-bottom: 2rpx solid #1A3A5C;
-}
-
-.guide-title {
-  font-size: 29rpx;
-  font-weight: 700;
-  color: #1A3A5C;
-}
-
-.guide-sub {
-  font-size: 21rpx;
-  color: #8896A8;
-}
-
-.rule-item {
-  padding: 16rpx 0;
-  border-bottom: 1rpx solid var(--border);
-}
-
-.rule-item:last-child {
-  border-bottom: none;
-  padding-bottom: 0;
-}
-
-.rule-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12rpx;
-  margin-bottom: 8rpx;
-}
-
-.rule-name {
-  font-size: 25rpx;
-  font-weight: 700;
-  color: var(--text);
-}
-
-.rule-badge {
-  font-size: 21rpx;
-  font-weight: 600;
-  color: #B63A2E;
-  background: rgba(182, 58, 46, 0.08);
-  border: 1rpx solid rgba(182, 58, 46, 0.28);
-  padding: 2rpx 14rpx;
-  border-radius: 8rpx;
-  flex-shrink: 0;
-}
-
-.rule-desc {
-  font-size: 23rpx;
-  color: var(--text-sub);
-  line-height: 1.6;
-}
-
-.eq-item {
-  padding: 16rpx 0;
-  border-bottom: 1rpx solid var(--border);
-}
-
-.eq-item:last-child {
-  border-bottom: none;
-  padding-bottom: 0;
-}
-
-.eq-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 6rpx;
-}
-
-.eq-left {
-  display: flex;
-  flex-direction: column;
-  gap: 2rpx;
-}
-
-.eq-title {
-  font-size: 26rpx;
-  font-weight: 700;
-  color: var(--text);
-}
-
-.eq-sample {
-  font-size: 21rpx;
-  color: #718096;
-}
-
-.eq-ratio {
-  font-size: 30rpx;
-  font-weight: 800;
-  color: #1A3A5C;
-  font-family: serif;
-}
-
-.eq-note {
-  font-size: 22rpx;
-  color: var(--text-sub);
-  line-height: 1.55;
-}
-
-/* 手牌详情弹框 */
+/* 组合详情弹框 */
 .popup {
   position: fixed;
   inset: 0;

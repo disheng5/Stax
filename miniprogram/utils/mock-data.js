@@ -124,18 +124,18 @@ const transactions = [
   { _id: 'tx_4', gameId: 'game_live_demo', type: 'rebuy', playerOpenid: 'mock_bob',   amount: 100, operatorOpenid: 'mock_bob',   byHost: false, revoked: false, timestamp: new Date(NOW - 8 * 60 * 1000) }
 ]
 
-// 术语词典子集（10 条用于 demo，全量来自 cloudfunctions/seedTerms/seed/terms.json）
+// 术语词典子集（10 条用于 demo，与 packageLearn/utils/terms-data.js 保持合规口径一致）
 const terms = [
-  { _id: 'term_1', termEn: 'Texas Hold\'em', termCn: '德州扑克', category: 'rule',     definition: '最流行的扑克变体：每位玩家发两张底牌，与公共牌组合出最佳五张牌型。', example: '今晚我们玩 No-Limit Texas Hold\'em。' },
-  { _id: 'term_2', termEn: 'Big Blind',      termCn: '大盲注',   category: 'rule',     definition: '庄家位左侧第二位的强制下注，是基础下注单位。',                   example: 'BB 100 意味着筹码量 100 个大盲。' },
-  { _id: 'term_3', termEn: 'Button',         termCn: '庄家位',   category: 'position', definition: '标记本局名义庄家的圆形按钮，最后一个行动，位置最有利。',         example: 'On the button 是最赚钱的位置。' },
-  { _id: 'term_4', termEn: 'UTG',            termCn: '枪口位',   category: 'position', definition: 'Under the Gun，大盲左侧第一位，前位中最早行动者。',             example: 'UTG 范围要紧，避免做弱牌。' },
-  { _id: 'term_5', termEn: 'Flop',           termCn: '翻牌',     category: 'rule',     definition: '公共牌前三张同时翻开。',                                       example: 'Flop 来了 K-7-2 彩虹。' },
-  { _id: 'term_6', termEn: 'Check',          termCn: '过牌',     category: 'action',   definition: '在没有人下注时选择不投筹码并保留行动权。',                       example: '翻牌后我先 check 看对手意图。' },
-  { _id: 'term_7', termEn: 'All-in',         termCn: '全下',     category: 'action',   definition: '推入手中所有筹码。',                                            example: 'All-in 没有回头路。' },
-  { _id: 'term_8', termEn: 'Pocket Pair',    termCn: '口袋对子', category: 'hand',     definition: '底牌为同点数的对子。',                                          example: 'Pocket Kings = KK。' },
-  { _id: 'term_9', termEn: 'Pot Odds',       termCn: '底池赔率', category: 'concept',  definition: '需要跟注金额 ÷ 跟注后底池的比例，用于判断跟注是否盈利。',         example: '需要跟 100 赢 400 → 底池赔率 4:1。' },
-  { _id: 'term_10', termEn: 'Bluff',         termCn: '诈唬',     category: 'concept',  definition: '用弱牌持续施压迫使对手弃牌。',                                  example: 'Stone-cold bluff 风险高收益高。' }
+  { _id: 'term_1', termEn: 'Community Cards', termCn: '公共牌',     category: 'rule',     definition: '桌面中央依次翻开的五张共享牌，所有在局参与者均可将其与私有手牌组合。', example: '公共牌分翻牌（3 张）、转牌（1 张）、河牌（1 张）三个阶段亮出。' },
+  { _id: 'term_2', termEn: 'Pre-flop',        termCn: '翻牌前阶段', category: 'rule',     definition: '每人拿到两张私有手牌、尚未翻开任何公共牌时的第一轮表态阶段。',         example: '翻牌前的信息主要来自各自的行动顺位与表态节奏。' },
+  { _id: 'term_3', termEn: 'Button (BTN)',    termCn: '按钮位',     category: 'position', definition: '标记每局起始基准的圆牌位置；翻牌后各阶段均排在最后一位表态，视野最完整。', example: '每结束一局，按钮标记按顺时针移交给下一位参与者。' },
+  { _id: 'term_4', termEn: 'UTG',             termCn: '首行动前位', category: 'position', definition: '翻牌前第一位表态的席位，身后所有人都尚未行动，对起手质量要求最高。',   example: '满桌时首行动前位宜坚持高标准筛选。' },
+  { _id: 'term_5', termEn: 'Flop',            termCn: '翻牌阶段',   category: 'rule',     definition: '第一轮表态结束后，桌面一次性同时翻开的前三张公共牌。',                 example: '翻牌亮出后组合轮廓初步显现。' },
+  { _id: 'term_6', termEn: 'Check',           termCn: '观望 / 过牌', category: 'action',  definition: '当前阶段前序无人发起推进时，选择不追加积分并把表态权顺延给下一位。',   example: '翻牌面结构复杂时，先过牌观察是常见的稳健选择。' },
+  { _id: 'term_7', termEn: 'Initiative',      termCn: '主动推进',   category: 'action',   definition: '在当前轮次率先发起或上调参与额度，掌握对局节奏与叙事主导权。',         example: '强成牌主动推进可明确对手范围。' },
+  { _id: 'term_8', termEn: 'Pocket Pair',     termCn: '口袋对子',   category: 'hand',     definition: '两张私有手牌点数相同，开局即自带一对基础牌力。',                       example: '口袋对子在翻牌阶段提升为三条的概率约为 11.8%。' },
+  { _id: 'term_9', termEn: 'Rule of 4 and 2', termCn: '四二速算法则', category: 'concept', definition: '桌面心算成牌率的经典近似公式：翻牌看河牌乘 4%，转牌看河牌乘 2%。',    example: '9 张同花补牌翻牌到河牌成牌率约 36%。' },
+  { _id: 'term_10', termEn: 'Equity',         termCn: '牌面胜率',   category: 'concept',  definition: '在假定后续公共牌全部随机发完的前提下，当前手牌最终胜出的理论概率百分比。', example: '翻牌前 AA 面对 KK 的理论胜率约为 81% 对 19%。' }
 ]
 
 // 169 起手牌（同 seed/handRanks.json 的生成规则）

@@ -1,64 +1,352 @@
 [
-  { "termEn": "Texas Hold'em", "termCn": "德州扑克", "category": "rule", "definition": "最流行的扑克变体：每位玩家发两张底牌，与公共牌组合出最佳五张牌型。", "example": "今晚我们玩 No-Limit Texas Hold'em。" },
-  { "termEn": "No-Limit", "termCn": "无限注", "category": "rule", "definition": "下注上限即玩家的所有筹码，可随时 all-in。", "example": "NLHE = No-Limit Hold'em。" },
-  { "termEn": "Pot-Limit", "termCn": "底池限注", "category": "rule", "definition": "单次下注最多等于当前底池金额。", "example": "PLO 是底池限注奥马哈。" },
-  { "termEn": "Fixed-Limit", "termCn": "固定限注", "category": "rule", "definition": "每条街下注金额固定，不可加注超额。", "example": "Limit Hold'em 适合学习基础。" },
-  { "termEn": "Hand", "termCn": "一手牌 / 牌型", "category": "rule", "definition": "一局游戏，或玩家最终组合出的五张牌。", "example": "他这一手牌赢得很漂亮。" },
-
-  { "termEn": "Blinds", "termCn": "盲注", "category": "rule", "definition": "庄家位左侧两名玩家的强制下注，分小盲与大盲。", "example": "盲注每 20 分钟升一级。" },
-  { "termEn": "Small Blind", "termCn": "小盲注", "category": "rule", "definition": "庄家位左侧第一位的强制下注，通常为大盲一半。", "example": "我在 SB 位置先付 5 块。" },
-  { "termEn": "Big Blind", "termCn": "大盲注", "category": "rule", "definition": "庄家位左侧第二位的强制下注，是基础下注单位。", "example": "BB 100 意味着筹码量 100 个大盲。" },
-  { "termEn": "Ante", "termCn": "底注", "category": "rule", "definition": "每位玩家在每手牌前都强制投入的小额筹码，刺激行动。", "example": "进入 Lv5 后开始有 ante。" },
-  { "termEn": "Button", "termCn": "庄家位 / 按钮位", "category": "position", "definition": "标记本局名义庄家的圆形按钮，最后一个行动，位置最有利。", "example": "On the button 是最赚钱的位置。" },
-
-  { "termEn": "UTG", "termCn": "枪口位", "category": "position", "definition": "Under the Gun，大盲左侧第一位，前位中最早行动者。", "example": "UTG 范围要紧，避免做弱牌。" },
-  { "termEn": "Cutoff", "termCn": "切牌位", "category": "position", "definition": "庄家位右侧的位置，仅次于按钮，攻击性强。", "example": "CO 偷盲很常见。" },
-  { "termEn": "Hijack", "termCn": "抢劫位", "category": "position", "definition": "切牌位右侧，属于晚期位置之一。", "example": "HJ 可适度扩大开池范围。" },
-  { "termEn": "Early Position (EP)", "termCn": "前位", "category": "position", "definition": "UTG 周围的早期位置，行动顺序靠前，需收紧范围。", "example": "EP 只玩前 8% 起手牌。" },
-  { "termEn": "Late Position (LP)", "termCn": "后位", "category": "position", "definition": "CO 与 BTN 等晚期位置，可看清前面行动后再决定。", "example": "LP 是利润最高的位置。" },
-
-  { "termEn": "Pre-flop", "termCn": "翻牌前", "category": "rule", "definition": "发完底牌、未发公共牌的下注圈。", "example": "Preflop 加注到 3 个大盲。" },
-  { "termEn": "Flop", "termCn": "翻牌", "category": "rule", "definition": "公共牌前三张同时翻开。", "example": "Flop 来了 K-7-2 彩虹。" },
-  { "termEn": "Turn", "termCn": "转牌", "category": "rule", "definition": "翻牌后翻开的第四张公共牌。", "example": "Turn 是关键决策点。" },
-  { "termEn": "River", "termCn": "河牌", "category": "rule", "definition": "最后一张公共牌，决定胜负。", "example": "River 改变了结果。" },
-  { "termEn": "Showdown", "termCn": "摊牌", "category": "rule", "definition": "河牌后剩余玩家亮牌比大小决定底池归属。", "example": "Showdown 时按手强度由强到弱依次亮牌。" },
-
-  { "termEn": "Fold", "termCn": "弃牌", "category": "action", "definition": "放弃当前手牌，退出本局。", "example": "Fold 就是认输保命。" },
-  { "termEn": "Check", "termCn": "过牌", "category": "action", "definition": "在没有人下注时选择不投筹码并保留行动权。", "example": "翻牌后我先 check 看对手意图。" },
-  { "termEn": "Call", "termCn": "跟注", "category": "action", "definition": "投入与当前最大下注相等的筹码继续游戏。", "example": "面对小注我选择 call。" },
-  { "termEn": "Bet", "termCn": "下注", "category": "action", "definition": "在无人下注时主动投入筹码。", "example": "我在 flop 下注 1/2 底池。" },
-  { "termEn": "Raise", "termCn": "加注", "category": "action", "definition": "在已有下注后将其抬高。", "example": "Raise 到 3 倍大盲。" },
-
-  { "termEn": "Re-raise / 3-bet", "termCn": "再加注 / 三注", "category": "action", "definition": "对加注进行的反加注。", "example": "他 open，我 3-bet 到 9bb。" },
-  { "termEn": "All-in", "termCn": "全下", "category": "action", "definition": "推入手中所有筹码。", "example": "All-in 没有回头路。" },
-  { "termEn": "Limp", "termCn": "蹩入", "category": "action", "definition": "翻牌前仅 call 大盲不加注，被视为弱化打法。", "example": "Open-limp 通常是新手特征。" },
-  { "termEn": "Continuation Bet (C-bet)", "termCn": "持续下注", "category": "action", "definition": "翻牌前加注者在翻牌圈继续下注。", "example": "C-bet 60% 底池施压。" },
-  { "termEn": "Check-Raise", "termCn": "过牌加注", "category": "action", "definition": "先 check 引诱对手下注后再加注，威慑力强。", "example": "Check-raise 通常代表强牌或大半诈唬。" },
-
-  { "termEn": "Hole Cards", "termCn": "底牌 / 起手牌", "category": "hand", "definition": "玩家手中的两张私有牌。", "example": "底牌 AA 是最好的起手牌。" },
-  { "termEn": "Pocket Pair", "termCn": "口袋对子", "category": "hand", "definition": "底牌为同点数的对子。", "example": "Pocket Kings = KK。" },
-  { "termEn": "Suited", "termCn": "同花", "category": "hand", "definition": "两张底牌花色相同，组成同花潜力。", "example": "AKs = A♠K♠。" },
-  { "termEn": "Offsuit", "termCn": "非同花", "category": "hand", "definition": "两张底牌花色不同。", "example": "AKo 是非同花 AK。" },
-  { "termEn": "Connector", "termCn": "连张", "category": "hand", "definition": "两张点数相邻的底牌，有顺子潜力。", "example": "76s 是经典的同花连张。" },
-
-  { "termEn": "Top Pair", "termCn": "顶对", "category": "hand", "definition": "底牌之一与翻牌中最大公共牌组成的对子。", "example": "K-7-2 翻牌、底牌 AK 即顶对顶踢脚。" },
-  { "termEn": "Overpair", "termCn": "超对", "category": "hand", "definition": "口袋对子大于翻牌中所有公共牌。", "example": "QQ 在 9-8-2 翻牌是超对。" },
-  { "termEn": "Set", "termCn": "暗三条", "category": "hand", "definition": "口袋对子在翻牌击中三条。", "example": "Set 是隐藏性极强的强牌。" },
-  { "termEn": "Trips", "termCn": "明三条", "category": "hand", "definition": "底牌单张配合公共牌中两张同点形成三条。", "example": "Trips 比 set 易被对手识破。" },
-  { "termEn": "Straight", "termCn": "顺子", "category": "hand", "definition": "五张连续点数的牌（不计花色）。", "example": "9-T-J-Q-K 是 King-high 顺子。" },
-
-  { "termEn": "Flush", "termCn": "同花", "category": "hand", "definition": "五张同花色的牌，不要求连续。", "example": "Nut flush = 同花最大牌（A 高）。" },
-  { "termEn": "Full House", "termCn": "葫芦", "category": "hand", "definition": "三条 + 对子的组合。", "example": "AAA-22 称 'Aces full of Twos'。" },
-  { "termEn": "Quads", "termCn": "四条", "category": "hand", "definition": "四张同点数加任一张踢脚。", "example": "Quad Aces 几乎不可战胜。" },
-  { "termEn": "Straight Flush", "termCn": "同花顺", "category": "hand", "definition": "五张同花色且连续的牌。", "example": "9♥T♥J♥Q♥K♥。" },
-  { "termEn": "Royal Flush", "termCn": "皇家同花顺", "category": "hand", "definition": "T-J-Q-K-A 同花色，扑克中最大牌型。", "example": "Royal Flush 千手难遇一次。" },
-
-  { "termEn": "Pot Odds", "termCn": "底池赔率", "category": "concept", "definition": "需要跟注金额 ÷ 跟注后底池的比例，用于判断跟注是否盈利。", "example": "需要跟 100 赢 400 → 底池赔率 4:1。" },
-  { "termEn": "Equity", "termCn": "权益", "category": "concept", "definition": "你当前手牌赢下底池的概率百分比。", "example": "对 KK 时 AA 的 equity 约 80%。" },
-  { "termEn": "Outs", "termCn": "出路牌", "category": "concept", "definition": "能让你成牌的剩余未知牌张数。", "example": "同花听牌有 9 个 outs。" },
-  { "termEn": "Bluff", "termCn": "诈唬", "category": "concept", "definition": "用弱牌持续施压迫使对手弃牌。", "example": "Stone-cold bluff 风险高收益高。" },
-  { "termEn": "Semi-Bluff", "termCn": "半诈唬", "category": "concept", "definition": "持有听牌时下注，既可让对手弃牌也可补牌成强牌。", "example": "翻牌持同花听 + 卡顺听是经典半诈唬。" },
-
-  { "termEn": "ICM", "termCn": "独立筹码模型", "category": "concept", "definition": "锦标赛中将筹码价值换算为奖金权益的模型。", "example": "Bubble 阶段决策需考虑 ICM。" },
-  { "termEn": "Variance", "termCn": "方差 / 波动", "category": "concept", "definition": "短期结果与长期期望之间的随机偏差。", "example": "样本不足时 variance 会放大胜负差距。" }
+  {
+    "termEn": "Community Cards",
+    "termCn": "公共牌",
+    "category": "rule",
+    "definition": "桌面中央依次翻开的五张共享牌，所有在局参与者均可将其与私有手牌组合。",
+    "example": "公共牌分翻牌（3 张）、转牌（1 张）、河牌（1 张）三个阶段亮出。"
+  },
+  {
+    "termEn": "Hand",
+    "termCn": "一手牌 / 最终牌型",
+    "category": "rule",
+    "definition": "既指从发牌到比牌的一完整小局，也指由七张可用牌中选出的最佳五张组合。",
+    "example": "比牌时只取最强的五张构成最终牌型，其余两张不参与比较。"
+  },
+  {
+    "termEn": "Pre-flop",
+    "termCn": "翻牌前阶段",
+    "category": "rule",
+    "definition": "每人拿到两张私有手牌、尚未翻开任何公共牌时的第一轮表态阶段。",
+    "example": "翻牌前的信息主要来自各自的行动顺位与表态节奏。"
+  },
+  {
+    "termEn": "Flop",
+    "termCn": "翻牌阶段",
+    "category": "rule",
+    "definition": "第一轮表态结束后，桌面一次性同时翻开的前三张公共牌。",
+    "example": "翻牌亮出后，7 张总牌面已揭晓 5 张，组合轮廓初步显现。"
+  },
+  {
+    "termEn": "Turn",
+    "termCn": "转牌阶段",
+    "category": "rule",
+    "definition": "翻牌阶段结束后翻开的第四张公共牌，也称第四街。",
+    "example": "转牌阶段只剩最后一张未知公共牌，听牌成牌率约为补牌数乘以 2%。"
+  },
+  {
+    "termEn": "River",
+    "termCn": "河牌阶段",
+    "category": "rule",
+    "definition": "桌面翻开的第五张、也是最后一张公共牌，所有牌面自此完全确定。",
+    "example": "河牌落定后不再有补牌空间，胜负纯粹取决于双方现有五张最佳组合。"
+  },
+  {
+    "termEn": "Showdown",
+    "termCn": "亮牌比对",
+    "category": "rule",
+    "definition": "最后一轮表态完成后，仍在局内的参与者亮出手牌，按牌型等级判定胜负。",
+    "example": "亮牌比对时先比主牌型等级，同等级再依次比较关键点数与次张。"
+  },
+  {
+    "termEn": "Kicker",
+    "termCn": "踢脚 / 次张",
+    "category": "rule",
+    "definition": "五张最佳牌型中不直接构成对子或三条、但在同牌型时用于打破平局的辅助大牌。",
+    "example": "同样命中一对 A 时，AK 的 K 次张优于 AQ 的 Q 次张。"
+  },
+  {
+    "termEn": "Split / Tie",
+    "termCn": "平局均分",
+    "category": "rule",
+    "definition": "亮牌时双方最佳五张牌型的等级与五张点数完全一致（花色不分高低），本轮记分均分。",
+    "example": "若桌面五张公共牌本身已是场上最大顺子，在局双方握手言和。"
+  },
+  {
+    "termEn": "Clockwise Order",
+    "termCn": "顺时针次序",
+    "category": "rule",
+    "definition": "发牌、按钮移动与每阶段表态均严格遵循顺时针方向依次进行。",
+    "example": "轮到自己前先观察不抢话，是桌边最基础的协作礼仪。"
+  },
+  {
+    "termEn": "Button (BTN)",
+    "termCn": "按钮位",
+    "category": "position",
+    "definition": "标记每局起始基准的圆牌位置；翻牌后各阶段均排在最后一位表态，视野最完整。",
+    "example": "每结束一局，按钮标记按顺时针移交给下一位参与者，确保绝对公平。"
+  },
+  {
+    "termEn": "Early Position (EP)",
+    "termCn": "早期顺位 / 前位",
+    "category": "position",
+    "definition": "每轮最先表态的若干席位，由于后面尚有多人未表态，选用起手组合最为谨慎。",
+    "example": "前位信息最少，通常只选用高对或高张连接度极佳的组合。"
+  },
+  {
+    "termEn": "Under the Gun (UTG)",
+    "termCn": "首行动前位",
+    "category": "position",
+    "definition": "翻牌前第一位表态的席位，身后所有人都尚未行动，对起手质量要求最高。",
+    "example": "9 人满桌时 UTG 身后还有 8 人待表态，宜坚持高标准筛选。"
+  },
+  {
+    "termEn": "Middle Position (MP)",
+    "termCn": "中间顺位 / 中位",
+    "category": "position",
+    "definition": "介于前位与后位之间的过渡席位，可根据前序动向适度拓展可选组合。",
+    "example": "前序无人参与时，中位可逐步纳入中等口袋对与优质同花高牌。"
+  },
+  {
+    "termEn": "Hijack (HJ)",
+    "termCn": "中后顺位",
+    "category": "position",
+    "definition": "位于关煞位（CO）右侧的一席，已接近后位区间，灵活性明显提升。",
+    "example": "HJ 身后仅剩寥寥数人，同花连张与同花 A 的可用空间开始打开。"
+  },
+  {
+    "termEn": "Cutoff (CO)",
+    "termCn": "关煞位 / 后位次席",
+    "category": "position",
+    "definition": "紧邻按钮位右侧的席位，顺位优势仅次于按钮位。",
+    "example": "若按钮位选择放弃，CO 在翻牌后即可获得最后表态的信息优势。"
+  },
+  {
+    "termEn": "Late Position (LP)",
+    "termCn": "晚期顺位 / 后位",
+    "category": "position",
+    "definition": "以 CO 和 BTN 为代表的末段表态席位，能先看清前序动向再做决策。",
+    "example": "同样一手同花连张，在后位比在前位更容易看清局势走向。"
+  },
+  {
+    "termEn": "In Position (IP)",
+    "termCn": "有位置优势",
+    "category": "position",
+    "definition": "在翻牌后的每一轮表态中都排在对手之后行动，掌握观察与收尾主动权。",
+    "example": "处于 IP 的一方总能多看一步对手的表态再做权衡。"
+  },
+  {
+    "termEn": "Out of Position (OOP)",
+    "termCn": "失位 / 先手受制",
+    "category": "position",
+    "definition": "在翻牌后每一轮都必须先于对手表态，信息相对被动。",
+    "example": "OOP 面对多条街判断时难度更高，更需要清晰的成牌结构支撑。"
+  },
+  {
+    "termEn": "Fold",
+    "termCn": "放弃 / 盖牌",
+    "category": "action",
+    "definition": "主动退出当前这一小局，交回手牌并等待下一局开始。",
+    "example": "果断放弃无连接度的散牌，是保持长期稳定发挥的第一步。"
+  },
+  {
+    "termEn": "Check",
+    "termCn": "观望 / 过牌",
+    "category": "action",
+    "definition": "当前阶段前序无人发起推进时，选择不追加积分并把表态权顺延给下一位。",
+    "example": "翻牌面结构复杂时，先过牌观察对手反应是常见的稳健选择。"
+  },
+  {
+    "termEn": "Call",
+    "termCn": "跟进",
+    "category": "action",
+    "definition": "匹配当前轮次的参与积分，继续留在局内迎接下一张公共牌或最终亮牌。",
+    "example": "持有强听牌且补牌充裕时，可选择跟进看下一阶段变化。"
+  },
+  {
+    "termEn": "Initiative",
+    "termCn": "主动推进",
+    "category": "action",
+    "definition": "在当前轮次率先发起或上调参与额度，掌握牌局节奏与叙事主导权。",
+    "example": "强成牌主动推进可压缩多人同场的不确定性，明确对手范围。"
+  },
+  {
+    "termEn": "Continuation (C-Move)",
+    "termCn": "延续施压",
+    "category": "action",
+    "definition": "翻牌前掌握主动的一方，在翻牌亮出后继续保持进攻姿态的连贯动作。",
+    "example": "在干燥高张翻牌面上，延续推进往往能直接厘清对手的真实牌力。"
+  },
+  {
+    "termEn": "Check-Advance",
+    "termCn": "观望后反制",
+    "category": "action",
+    "definition": "先在失位选择观望，待后位对手主动推进后再行反制，通常代表极强成牌或强听牌。",
+    "example": "翻牌击中三条或顺花强听牌时，观望后反制极具策略纵深。"
+  },
+  {
+    "termEn": "Pot Control / Pace Control",
+    "termCn": "节奏控制",
+    "category": "action",
+    "definition": "持有中等强度成牌（如弱踢脚顶对或中对）时，通过温和观望避免对抗过度升级。",
+    "example": "牌力比上不足比下有余时，控制对抗规模比盲目激进更从容。"
+  },
+  {
+    "termEn": "Hole Cards",
+    "termCn": "私有手牌 / 起手牌",
+    "category": "hand",
+    "definition": "开局发给每位参与者的两张牌面朝下的专属底牌。",
+    "example": "1326 种具体两张牌组合可按花色对称归纳为 169 种标准起手类型。"
+  },
+  {
+    "termEn": "Pocket Pair",
+    "termCn": "口袋对子",
+    "category": "hand",
+    "definition": "两张私有手牌点数相同，开局即自带一对基础牌力。",
+    "example": "口袋对子在翻牌阶段提升为三条或以上的概率约为 11.8%。"
+  },
+  {
+    "termEn": "Suited",
+    "termCn": "同花起手（s）",
+    "category": "hand",
+    "definition": "两张起手牌花色一致（矩阵中以后缀 s 标示），共有 4 种具体花色组合。",
+    "example": "AKs 代表同花色 A 与 K，比杂色 AKo 多出约 2.5%～3% 的综合胜率。"
+  },
+  {
+    "termEn": "Offsuit",
+    "termCn": "杂色起手（o）",
+    "category": "hand",
+    "definition": "两张起手牌花色不同（矩阵中以后缀 o 标示），每种包含 12 种具体花色组合。",
+    "example": "由于杂色组合数是同花的 3 倍，收紧弱杂色牌能显著提升整体起手质量。"
+  },
+  {
+    "termEn": "Suited Connectors",
+    "termCn": "同花连张",
+    "category": "hand",
+    "definition": "花色相同且点数紧密相邻的两张起手牌，兼具顺子与同花双重发展方向。",
+    "example": "JTs、98s、87s 是最具代表性的同花连张组合。"
+  },
+  {
+    "termEn": "Top Pair",
+    "termCn": "顶对",
+    "category": "hand",
+    "definition": "手牌中的一张与当前公共牌里点数最大的那张配成一对。",
+    "example": "公共牌为 K-8-3、手牌持 A-K 时，即构成顶对配最大次张（TPTK）。"
+  },
+  {
+    "termEn": "Overpair",
+    "termCn": "超对",
+    "category": "hand",
+    "definition": "手中的口袋对子点数高于桌面上目前已翻出的所有公共牌。",
+    "example": "公共牌 J-7-2 时，手中的 QQ、KK 或 AA 均属于超对。"
+  },
+  {
+    "termEn": "Two Pair",
+    "termCn": "两对",
+    "category": "hand",
+    "definition": "由两组不同点数的对子外加一张单牌组成的五张牌型。",
+    "example": "比较两对大小时，先比大对点数，相同再比小对，最后比第五张次张。"
+  },
+  {
+    "termEn": "Set / Trips",
+    "termCn": "三条（暗三 / 明三）",
+    "category": "hand",
+    "definition": "三张同点数牌配两张单牌；口袋对配一张公共牌称暗三（Set），隐蔽性远高于明三（Trips）。",
+    "example": "77 在 K-9-7 牌面组成的暗三条往往很难被对手提前预判。"
+  },
+  {
+    "termEn": "Straight",
+    "termCn": "顺子",
+    "category": "hand",
+    "definition": "五张点数连续但花色不全相同的牌；A 既可接在 K 后作顶顺，也可在 A-2-3-4-5 中作 1 使用。",
+    "example": "T-J-Q-K-A 是最大顺子，A-2-3-4-5 是最小顺子（5 高顺）。"
+  },
+  {
+    "termEn": "Flush",
+    "termCn": "同花",
+    "category": "hand",
+    "definition": "五张花色完全相同、点数无需连续的组合，等级高于顺子、低于葫芦。",
+    "example": "双方同为同花时，按各自同花中最高那张牌的点数依次向下比大小。"
+  },
+  {
+    "termEn": "Full House",
+    "termCn": "葫芦（满堂红）",
+    "category": "hand",
+    "definition": "由三张同点数牌加另外两张同点数对子共同构成的五张强成牌。",
+    "example": "两个葫芦比较大小时，优先比较三条部分的点数高低。"
+  },
+  {
+    "termEn": "Quads (Four of a Kind)",
+    "termCn": "四条（金刚）",
+    "category": "hand",
+    "definition": "四张全部相同点数的牌加任意一张第五牌，仅次于同花顺。",
+    "example": "手持口袋对并在公共牌再遇两张同点时，即成极罕见的四条。"
+  },
+  {
+    "termEn": "Straight Flush",
+    "termCn": "同花顺",
+    "category": "hand",
+    "definition": "五张花色完全一致且点数连续的极强牌型。",
+    "example": "6♥7♥8♥9♥T♥ 即为红桃十高同花顺。"
+  },
+  {
+    "termEn": "Royal Flush",
+    "termCn": "皇家同花顺",
+    "category": "hand",
+    "definition": "同一花色的 T-J-Q-K-A 五张组合，是纸牌规则中不可被击败的最高牌型。",
+    "example": "五张随机牌自然发出皇家同花顺的概率仅约六十五万分之一。"
+  },
+  {
+    "termEn": "Equity",
+    "termCn": "牌面胜率 / 权益占比",
+    "category": "concept",
+    "definition": "在假定后续公共牌全部随机发完的前提下，当前手牌最终胜出（含平分）的理论概率百分比。",
+    "example": "翻牌前 AA 面对 KK 的理论胜率约为 81% 对 19%。"
+  },
+  {
+    "termEn": "Outs",
+    "termCn": "补牌 / 出路牌",
+    "category": "concept",
+    "definition": "未知牌堆中一旦在转牌或河牌翻出，就能将你当前手牌提升为领先成牌的牌张数。",
+    "example": "四张同花色牌还差一张成同花时，牌堆剩余 9 张该花色即为 9 张补牌。"
+  },
+  {
+    "termEn": "Rule of 4 and 2",
+    "termCn": "四二速算法则",
+    "category": "concept",
+    "definition": "桌面心算成牌率的经典近似公式：翻牌看河牌乘 4%，转牌看河牌乘 2%。",
+    "example": "两头顺子听牌有 8 张补牌：翻牌到河牌约 32%，转牌到河牌约 16%。"
+  },
+  {
+    "termEn": "Domination",
+    "termCn": "同顶张压制",
+    "category": "concept",
+    "definition": "两手牌共用同一张大牌、但其中一方的次张明显更强，导致弱次张一方仅剩约三张直接反超补牌。",
+    "example": "AK 面对 AQ 时拥有约 74% 的胜率，即使双方同时击中一对 A 仍由 AK 胜出。"
+  },
+  {
+    "termEn": "Blockers",
+    "termCn": "阻断张效应",
+    "category": "concept",
+    "definition": "由于你手中持有了某张特定花色或点数的关键牌，从组合数学上减少了对手凑成特定强牌的可能组合数。",
+    "example": "桌面三张黑桃时，手中持有 A♠ 即确定任何对手都不可能拥有 A 高最大同花。"
+  },
+  {
+    "termEn": "Range",
+    "termCn": "组合范围思维",
+    "category": "concept",
+    "definition": "不猜测对手唯一确定的两张牌，而是根据其顺位与各阶段动作推演其可能持有的所有手牌集合。",
+    "example": "随着翻牌、转牌、河牌逐步推进，对手的合理组合范围会像漏斗一样逐层收敛。"
+  },
+  {
+    "termEn": "Board Texture",
+    "termCn": "公共牌面结构（干/湿）",
+    "category": "concept",
+    "definition": "描述公共牌之间的花色与顺子连接程度：散落无连称“干燥面”，多同花多连张称“湿润面”。",
+    "example": "K♠-7♦-2♣ 属于典型干燥面；J♠-T♠-9♦ 则是连接度极高的湿润牌面。"
+  },
+  {
+    "termEn": "Bluff / Semi-Bluff",
+    "termCn": "虚实策略与听牌进攻",
+    "category": "concept",
+    "definition": "持有尚未成牌但带补牌潜力的强听牌主动进攻（半虚招），兼具当下拿下主动与后程自然成牌两套出路。",
+    "example": "顺花双听（15 张补牌）在翻牌阶段即使被跟进，仍有超过五成的后程反超率。"
+  },
+  {
+    "termEn": "Variance",
+    "termCn": "随机波动 / 样本方差",
+    "category": "concept",
+    "definition": "由于发牌随机性导致的短期结果偏离长期数学期望的自然统计现象。",
+    "example": "80% 胜率的领先牌平均每 5 次也会失利 1 次；理性区分决策质量与单次运气尤为重要。"
+  }
 ]

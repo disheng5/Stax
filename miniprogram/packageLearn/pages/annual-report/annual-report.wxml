@@ -129,7 +129,7 @@
             </view>
             <view class="duo-cell">
               <view class="duo-val">{{report.companionship.hoursPerHandText}}</view>
-              <view class="duo-lbl">单手筹码平均桌面续航</view>
+              <view class="duo-lbl">单份积分平均在席时长</view>
             </view>
           </view>
         </view>
