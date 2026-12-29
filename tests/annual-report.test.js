@@ -148,6 +148,13 @@ assert.strictEqual(report2026.companionship.uniqueFriendsCount, 3, '应统计全
 assert(report2026.companionship.hoursPerHandText.includes('小时/手'), '应提炼单手平均桌面续航时长')
 assert.strictEqual(report2026.timeline.monthlyBars.length, 12, '应生成完整 12 个月轨迹柱图数据')
 assert(report2026.timeline.monthlyBars.every(b => b.heightPct >= 10 && b.heightPct <= 100))
+assert(report2026.annualWord.personaTitle && report2026.annualWord.personaSub, '应生成四字年度牌风画像称号')
+assert(report2026.companionship.nightHook && report2026.companionship.nightHook.hero, '应生成时间叙事大字焦点')
+assert(
+  ['六叔', 'L美美', '王二佐'].includes(report2026.companionship.topCompanion.nickname) &&
+    report2026.companionship.topCompanion.games === 5,
+  '应提取头号同桌老友供全屏叙事页展示'
+)
 
 // 同桌老友隐私校验：仅含昵称、场次、时长，绝不暴露他人盈亏
 assert.strictEqual(report2026.companionship.topCompanions.length, 3)

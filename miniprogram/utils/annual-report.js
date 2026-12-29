@@ -229,35 +229,51 @@ function _pickAnnualWord(ctx) {
   } = ctx
 
   let archetype = 'steady'
+  let personaTitle = '静水深流'
+  let personaSub = '克制少补，进退皆有尺度'
   let pool = ['稳', '静', '清', '恒', '素', '安']
   let reason = '这一年你起手克制、步履有度，不争一时短长而自有章法。'
 
   if (totalGames < 3) {
     archetype = 'fresh'
+    personaTitle = '初试锋芒'
+    personaSub = '新席落座，好局刚刚开场'
     pool = ['清', '舒', '和', '朗']
     reason = '牌桌如茶席，初聚不争快慢，澄心落座便是好时光。'
   } else if (deepGames === 0 || (avgHands <= 1.35 && winRate >= 50)) {
     archetype = 'disciplined'
+    personaTitle = '静水深流'
+    personaSub = '严守边界，定力是最稳的底牌'
     pool = ['稳', '静', '恒', '清', '素', '安']
     reason = `全年场均仅 ${avgHands.toFixed(1)} 手，克制少补、进退有据，定力是你最稳的底牌。`
   } else if (totalProfit > 0 && (winRate >= 56 || payoffRatio >= 1.35)) {
     archetype = 'leading'
+    personaTitle = '乘风破浪'
+    personaSub = '顺势敢拿价值，节奏清醒果决'
     pool = ['健', '朗', '通', '达', '宽', '容', '正']
     reason = '顺势时敢于拿足价值，起落间保持清醒节律，格局与执行兼备。'
   } else if (avgHours >= 4.5 && totalProfit >= 0) {
     archetype = 'endurance'
+    personaTitle = '长夜定海'
+    personaSub = '越到后半程，越见耐心与读牌功底'
     pool = ['厚', '深', '笃', '缓', '润', '凝']
     reason = `场均同桌 ${avgHours.toFixed(1)} 小时仍能稳住后程判断，耐力与定力皆自厚积而来。`
   } else if (totalGames >= 12 && totalProfit >= 0) {
     archetype = 'companion'
+    personaTitle = '满座生春'
+    personaSub = '高频赴约，牌桌因你更显从容'
     pool = ['和', '畅', '融', '舒', '诚', '顺']
     reason = '良友同席、高频相聚，在轻松和悦的切磋里收获了稳健一季。'
   } else if (deepGames >= 2 && deepRecoverRate >= 45) {
     archetype = 'resilient'
+    personaTitle = '逆风执炬'
+    personaSub = '被动不乱阵脚，善于后程翻盘'
     pool = ['韧', '明', '活', '破', '觉', '锐']
     reason = '多次在被动局面下稳住心神打回节奏，逆风里更见韧劲。'
   } else {
     archetype = 'poised'
+    personaTitle = '暮松守志'
+    personaSub = '风浪里看清边界，蓄力下一程'
     pool = ['定', '守', '待', '敛', '悟', '谦', '简', '忍']
     reason = '顺境易谈从容，波动方验本心。看清回撤边界、守住章法，新岁自有转机。'
   }
@@ -269,7 +285,9 @@ function _pickAnnualWord(ctx) {
     verse: entry.verse,
     verseLines: entry.verseLines,
     hexagram: entry.hexagram,
-    reason
+    reason,
+    personaTitle,
+    personaSub
   }
 }
 
@@ -410,14 +428,16 @@ function buildAnnualReport(games, openid, options = {}) {
   // 12 个月微缩柱图与年度轨迹提炼
   const maxMonthGames = Math.max(1, ...monthBuckets.map(m => m.games))
   const activeMonths = monthBuckets.filter(m => m.games > 0).length
+  const peakMonth = monthBuckets.slice().sort((a, b) => b.games - a.games || b.wins - a.wins)[0]
+  const peakMonthNo = peakMonth && peakMonth.games > 0 ? peakMonth.month : 0
   const monthlyBars = monthBuckets.map(m => ({
     month: m.month,
     games: m.games,
+    isPeak: m.month === peakMonthNo && m.games > 0,
     heightPct: m.games === 0 ? 10 : Math.max(24, Math.round((m.games / maxMonthGames) * 100)),
     tone: m.games === 0 ? 'empty' : m.netScore >= 0 ? 'pos' : 'neg'
   }))
 
-  const peakMonth = monthBuckets.slice().sort((a, b) => b.games - a.games || b.wins - a.wins)[0]
   const peakMonthText =
     peakMonth && peakMonth.games >= 2
       ? `${peakMonth.month}月最密集（${peakMonth.games} 场）`
@@ -480,6 +500,24 @@ function buildAnnualReport(games, openid, options = {}) {
       ? `作为房主发起 ${hostCount} 场`
       : `场均 ${Math.round((totalSeats / totalGames) * 10) / 10} 人同席`
 
+  const nightHook = latestNightRecord
+    ? {
+      lead: `还记得 ${_formatMonthDay(latestNightRecord.endedTs)} 那一晚吗？散场已是`,
+      hero: _formatLateClock(latestNightRecord.endedTs),
+      sub: `那是今年收官最晚的一局（${latestNightRecord.name}）`
+    }
+    : longestRecord && longestRecord.durMs >= 30 * 60000
+      ? {
+        lead: `今年最投入的一次并肩，留在 ${_formatMonthDay(longestRecord.ts)}`,
+        hero: _formatDurationText(longestRecord.durMs),
+        sub: `${longestRecord.playerCount} 人同席切磋（${longestRecord.name}）`
+      }
+      : {
+        lead: '这一年，大家最默契的开局日是',
+        hero: WEEKDAY_NAMES[bestWeekdayIdx],
+        sub: `全年共有 ${weekdayCounts[bestWeekdayIdx]} 场选在这一天相聚`
+      }
+
   const companionship = {
     totalGames,
     totalHoursNum: _formatHoursNumber(totalDurationMs),
@@ -488,8 +526,11 @@ function buildAnnualReport(games, openid, options = {}) {
     uniqueFriendsCount: uniquePeerIds.size,
     hostCount,
     avgPlayers: Math.round((totalSeats / totalGames) * 10) / 10,
+    favoriteDayName: WEEKDAY_NAMES[bestWeekdayIdx],
+    favoriteDayCount: weekdayCounts[bestWeekdayIdx],
     favoriteDayText,
     hoursPerHandText,
+    nightHook,
     latestNightLabel: latestNightRecord ? '最晚收官' : hostCount > 0 ? '东道主印记' : '常规桌型',
     latestNightText,
     longestGame:
@@ -501,6 +542,7 @@ function buildAnnualReport(games, openid, options = {}) {
           playerCount: longestRecord.playerCount
         }
         : null,
+    topCompanion: topCompanions[0] || null,
     topCompanions
   }
 

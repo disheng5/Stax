@@ -1,6 +1,6 @@
 {
-  "navigationBarTitleText": "年度手记",
-  "navigationBarBackgroundColor": "#10253B",
+  "navigationStyle": "custom",
   "navigationBarTextStyle": "white",
-  "backgroundColor": "#F3F6FA"
+  "backgroundColor": "#09131F",
+  "disableScroll": true
 }

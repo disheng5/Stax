@@ -9,6 +9,37 @@ const {
   getAnnualWindowState
 } = require('../../../utils/annual-report.js')
 
+function computeNavMetrics() {
+  let statusBarHeight = 44
+  let windowWidth = 375
+  try {
+    const win = typeof wx.getWindowInfo === 'function' ? wx.getWindowInfo() : wx.getSystemInfoSync()
+    if (win && win.statusBarHeight) statusBarHeight = win.statusBarHeight
+    if (win && win.windowWidth) windowWidth = win.windowWidth
+  } catch (_) {}
+
+  let navTop = statusBarHeight + 6
+  let navHeight = 32
+  let rightClearance = 104
+  try {
+    if (typeof wx.getMenuButtonBoundingClientRect === 'function') {
+      const rect = wx.getMenuButtonBoundingClientRect()
+      if (rect && rect.top > 0 && rect.height > 0) {
+        navTop = rect.top
+        navHeight = rect.height
+        rightClearance = Math.max(96, windowWidth - rect.left + 10)
+      }
+    }
+  } catch (_) {}
+
+  return {
+    navTop,
+    navHeight,
+    rightClearance,
+    slideTopPad: navTop + navHeight + 18
+  }
+}
+
 Page({
   data: {
     loading: true,
@@ -16,17 +47,26 @@ Page({
     selectedYear: 0,
     availableYears: [],
     hideNumbers: false,
+    currentSlide: 0,
+    totalSlides: 6,
+    navTop: 50,
+    navHeight: 32,
+    rightClearance: 104,
+    slideTopPad: 100,
     report: null
   },
 
   async onLoad(options) {
+    const metrics = computeNavMetrics()
+    this.setData(metrics)
+
     const requestedYear = Number(options?.year) || 0
     const localProfile = readLocalProfile() || {}
     const nickname = isMeaningfulNickname(localProfile.nickname) ? localProfile.nickname.trim() : ''
     if (nickname) this.setData({ nickname })
 
-    // 首帧同步直出：若本地已有持久战绩快照，0ms 直接完成渲染，无加载闪烁
-    const fastOpenid = app.globalData.openid || localProfile.openid || wx.getStorageSync('last_openid') || ''
+    const fastOpenid =
+      app.globalData.openid || localProfile.openid || wx.getStorageSync('last_openid') || ''
     if (fastOpenid) {
       const cached = getCachedGames(fastOpenid)
       if (cached && cached.length) {
@@ -64,7 +104,6 @@ Page({
       }
     })
 
-    // 记录已阅：看过的年份不再在首页重复出现迎新横条或弹窗
     const windowState = getAnnualWindowState()
     markAnnualViewed(openid, report.year)
     markAnnualPrompted(openid, report.year)
@@ -73,7 +112,6 @@ Page({
       markAnnualPrompted(openid, windowState.targetYear)
     }
 
-    wx.setNavigationBarTitle({ title: `${report.year} 年度手记` })
     this.setData({
       loading: false,
       selectedYear: report.year,
@@ -82,16 +120,49 @@ Page({
     })
   },
 
-  onSelectYear(e) {
-    const year = Number(e.currentTarget.dataset.year)
-    if (!year || year === this.data.selectedYear) return
+  onSlideChange(e) {
+    const next = Number(e.detail?.current) || 0
+    if (next === this.data.currentSlide) return
+    this.setData({ currentSlide: next })
+    if (typeof wx.vibrateShort === 'function') {
+      try {
+        wx.vibrateShort({ type: 'light' })
+      } catch (_) {}
+    }
+  },
+
+  onNextSlide() {
+    if (this.data.currentSlide < this.data.totalSlides - 1) {
+      this.setData({ currentSlide: this.data.currentSlide + 1 })
+    }
+  },
+
+  onReplayFirst() {
+    this.setData({ currentSlide: 0 })
+  },
+
+  onCycleYear() {
+    const years = this.data.availableYears || []
+    if (years.length <= 1) return
+    const idx = years.indexOf(this.data.selectedYear)
+    const nextYear = years[(idx + 1) % years.length]
     const openid = app.globalData.openid || wx.getStorageSync('last_openid') || ''
     if (!openid || !this._rawGames) return
-    this._applyReport(openid, this._rawGames, year)
+    this.setData({ currentSlide: 0 })
+    this._applyReport(openid, this._rawGames, nextYear)
   },
 
   onToggleHideNumbers() {
     this.setData({ hideNumbers: !this.data.hideNumbers })
+  },
+
+  onBack() {
+    const pages = typeof getCurrentPages === 'function' ? getCurrentPages() : []
+    if (pages.length > 1) {
+      wx.navigateBack()
+    } else {
+      wx.switchTab({ url: '/pages/index/index' })
+    }
   },
 
   onShareAppMessage() {
