@@ -1,4 +1,5 @@
 const avatarCache = require('../../utils/avatar.js')
+const { buildSeasonRecap } = require('../../utils/season-recap.js')
 const app = getApp()
 
 Page({
@@ -33,9 +34,10 @@ Page({
     }
   },
 
-  // 战报卡只用结果数据：最终前三、赛季区间、计入局数；不展示过程信息
+  // 收官纪要卡：展示最终三甲、本季规模与出勤亮点；他人盈亏严格裁剪不暴露
   _decorate(s) {
-    const fill = r => {
+    const myOpenid = app.globalData.openid || wx.getStorageSync('last_openid') || ''
+    return buildSeasonRecap(s, myOpenid, r => {
       const cached = avatarCache.cached(r.openid) || {}
       const avatar = cached.avatar || r.avatar || ''
       return {
@@ -49,47 +51,7 @@ Page({
           avatarCache.displayCached(avatar) ||
           (avatar && !avatar.startsWith('cloud://') ? avatar : '')
       }
-    }
-    const top3 = (s.rankings || [])
-      .filter(r => r.rank > 0 && r.rank <= 3 && (r.games || 0) > 0)
-      .sort((a, b) => a.rank - b.rank)
-      .map(fill)
-    const fmt = value => {
-      const d = new Date(value)
-      return `${d.getMonth() + 1}.${d.getDate()}`
-    }
-    const gamesCount = Array.isArray(s.gameSummaries)
-      ? s.gameSummaries.filter(g => !g.excluded).length
-      : Number(s.calculationMeta?.qualifiedCount) || 0
-    // 我在该赛季的战绩（只取本人行，与「我的赛季」同口径）
-    const myOpenid = app.globalData.openid || wx.getStorageSync('last_openid') || ''
-    const myRow = myOpenid ? (s.rankings || []).find(r => r.openid === myOpenid) : null
-    const me =
-      myRow && (myRow.games || 0) > 0
-        ? {
-          rank: myRow.rank,
-          games: myRow.games,
-          winRate:
-            typeof myRow.winRate === 'number'
-              ? myRow.winRate
-              : Math.round(((myRow.wins || 0) * 1000) / myRow.games) / 10,
-          // 与「我的记录」每局盈亏同口径（finalProfit 累加）；老数据缺字段时不显示
-          profit: typeof myRow.rawProfit === 'number' ? myRow.rawProfit : null,
-          profitStr:
-            typeof myRow.rawProfit === 'number'
-              ? `${myRow.rawProfit > 0 ? '+' : ''}${myRow.rawProfit}`
-              : ''
-        }
-        : null
-    return {
-      _id: s._id,
-      seasonName: s.seasonName,
-      champion: top3.find(r => r.rank === 1) || null,
-      runners: top3.filter(r => r.rank > 1),
-      dateRange: s.startAt && s.endAt ? `${fmt(s.startAt)} - ${fmt(s.endAt)}` : '',
-      gamesCount,
-      me
-    }
+    })
   },
 
   // 头像展示 URL 后台补齐，只在有变化时提交一次

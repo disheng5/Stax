@@ -1,17 +1,18 @@
 {
   "name": "stax",
-  "version": "0.3.7",
+  "version": "0.3.8",
   "description": "StaxKit - 朋友局德州扑克娱乐积分记录 / 计时 / 战绩工具（微信小程序）",
   "private": true,
   "scripts": {
     "lint": "eslint \"miniprogram/**/*.js\" \"cloudfunctions/**/*.js\"",
     "format": "prettier --write \"**/*.{js,json,wxml,wxss}\"",
-    "test": "node tests/settle.test.js && node tests/invite-code.test.js && node tests/aa.test.js && node tests/profile-cache.test.js && node tests/stats.test.js && node tests/game-name.test.js && node tests/transaction-format.test.js && node tests/ai-wording.test.js && node tests/transaction-order.test.js && node tests/season-view.test.js && node tests/analytics.test.js && node tests/pending-ops.test.js && node tests/daily-word.test.js && node tests/learn-tools.test.js",
+    "test": "node tests/settle.test.js && node tests/invite-code.test.js && node tests/aa.test.js && node tests/profile-cache.test.js && node tests/stats.test.js && node tests/game-name.test.js && node tests/transaction-format.test.js && node tests/ai-wording.test.js && node tests/transaction-order.test.js && node tests/season-view.test.js && node tests/season-recap.test.js && node tests/analytics.test.js && node tests/pending-ops.test.js && node tests/daily-word.test.js && node tests/learn-tools.test.js && node tests/game-data-sync.test.js && node tests/annual-report.test.js",
     "test:mock": "node scripts/test-mock.js",
     "compliance": "node scripts/compliance-check.js",
+    "check:cloud": "node scripts/check-cloud.js",
     "gen:images": "node scripts/gen-images.js",
     "test:regression": "node tests/trust-regressions.test.js && node tests/game-view.test.js && node tests/share-profile.test.js && node tests/live-view.test.js && node tests/derived-stats.test.js && node tests/trend-note.test.js && node tests/proxy-buy.test.js && node tests/create-flow.test.js",
-    "check": "npm run test && npm run test:regression && npm run test:mock && npm run compliance"
+    "check": "npm run test && npm run test:regression && npm run test:mock && npm run check:cloud && npm run compliance"
   },
   "devDependencies": {
     "eslint": "^8.57.0",

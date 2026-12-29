@@ -29,6 +29,13 @@
   <view class="card row" bindtap="onHistory">
     <text>战绩 & 分析</text><text class="text-sub">›</text>
   </view>
+  <view class="card row annual-profile-row" wx:if="{{annualEntry.show}}" bindtap="onAnnualReport">
+    <view class="annual-row-left">
+      <text>{{annualEntry.year}} 年度手记</text>
+      <view class="annual-unread-dot" wx:if="{{annualEntry.unread}}"></view>
+    </view>
+    <text class="annual-row-right">{{annualEntry.unread ? '待启封 ›' : '回顾 ›'}}</text>
+  </view>
 
   <view class="section-title">常用工具</view>
   <view class="card row" bindtap="onLearnTerms">

@@ -6,6 +6,7 @@ const {
   clearGamesCache
 } = require('../../utils/game-data.js')
 const { computeGameStats } = require('../../utils/stats.js')
+const { resolveAnnualEntry } = require('../../utils/annual-report.js')
 const avatarCache = require('../../utils/avatar.js')
 const { clearCompleteGames } = require('../../utils/game-view.js')
 const {
@@ -24,7 +25,8 @@ Page(require('../../utils/live-view.js').liveGamesPage({
     editing: false,
     demoMode: false,
     firstTime: false,
-    stats: { totalGames: 0, totalProfit: 0, biggestWin: 0, biggestLoss: 0, winRate: 0 }
+    stats: { totalGames: 0, totalProfit: 0, biggestWin: 0, biggestLoss: 0, winRate: 0 },
+    annualEntry: { show: false, year: 0, unread: false }
   },
 
   onLoad(options) {
@@ -49,7 +51,10 @@ Page(require('../../utils/live-view.js').liveGamesPage({
     const snapshotOpenid = app.globalData.openid || local.openid
     if (localMatches && snapshotOpenid) {
       const cachedGames = getCachedGames(snapshotOpenid)
-      if (cachedGames.length) initial.stats = computeGameStats(cachedGames, snapshotOpenid)
+      if (cachedGames.length) {
+        initial.stats = computeGameStats(cachedGames, snapshotOpenid)
+        initial.annualEntry = this._buildAnnualEntry(cachedGames, snapshotOpenid)
+      }
     }
     this.setData(initial)
     if (localMatches && local.avatar) this._resolveOwnAvatar(local.avatar)
@@ -110,17 +115,34 @@ Page(require('../../utils/live-view.js').liveGamesPage({
       if (!openid) return
       this._applyProfile(latestUser || app.globalData.userDoc || {})
       const cached = getCachedGames(openid)
-      if (cached.length) this.setData({ stats: computeGameStats(cached, openid) })
+      if (cached.length) {
+        this.setData({
+          stats: computeGameStats(cached, openid),
+          annualEntry: this._buildAnnualEntry(cached, openid)
+        })
+      }
       if (!options.statsFresh || !cached.length) await this._computeRealStats(openid)
     } catch (err) {
       console.error(err)
     }
   },
 
+  _buildAnnualEntry(games, openid) {
+    const entry = resolveAnnualEntry({ games, openid })
+    return {
+      show: entry.showProfileEntry,
+      year: entry.targetYear,
+      unread: !entry.viewed
+    }
+  },
+
   async _computeRealStats(openid) {
     try {
       const filtered = await fetchAllGames(openid)
-      this.setData({ stats: computeGameStats(filtered, openid) })
+      this.setData({
+        stats: computeGameStats(filtered, openid),
+        annualEntry: this._buildAnnualEntry(filtered, openid)
+      })
     } catch (err) {
       console.error(err)
     }
@@ -215,6 +237,12 @@ Page(require('../../utils/live-view.js').liveGamesPage({
   onHistory() {
     wx.navigateTo({ url: '/pages/history/history' })
   },
+  onAnnualReport() {
+    const year = this.data.annualEntry.year
+    wx.navigateTo({
+      url: `/packageLearn/pages/annual-report/annual-report${year ? `?year=${year}` : ''}`
+    })
+  },
   onAbout() {
     wx.navigateTo({ url: '/packageLearn/pages/about/about' })
   },
@@ -235,7 +263,7 @@ Page(require('../../utils/live-view.js').liveGamesPage({
     try {
       const info = wx.getStorageInfoSync()
       ;(info.keys || []).forEach(key => {
-        if (!keep.has(key) && !key.startsWith('stax_pending_')) wx.removeStorageSync(key)
+        if (!keep.has(key) && !key.startsWith('stax_pending_') && !key.startsWith('stax_annual_')) wx.removeStorageSync(key)
       })
     } catch (err) {
       console.warn('[clear cache]', err)

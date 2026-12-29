@@ -5,8 +5,16 @@
 
   <view class="card season-item" wx:for="{{seasons}}" wx:key="_id">
     <view class="season-head">
-      <view class="season-name">{{item.seasonName}}</view>
-      <view class="season-meta text-sub">{{item.dateRange}}<text wx:if="{{item.gamesCount}}"> · 共 {{item.gamesCount}} 局</text></view>
+      <view class="season-head-top">
+        <view class="season-name">{{item.seasonName}}</view>
+        <view class="season-badge">已收官</view>
+      </view>
+      <view class="season-meta text-sub">
+        <text wx:if="{{item.dateRange}}">{{item.dateRange}}</text>
+        <text wx:if="{{item.gamesCount}}"> · 共 {{item.gamesCount}} 局</text>
+        <text wx:if="{{item.totalDurationText}}"> · 同桌 {{item.totalDurationText}}</text>
+        <text wx:if="{{item.activePlayerCount}}"> · {{item.activePlayerCount}} 人参与</text>
+      </view>
     </view>
 
     <view class="champion-row" wx:if="{{item.champion}}">
@@ -16,7 +24,7 @@
       </view>
       <view class="champion-info">
         <view class="champion-name">{{item.champion.nickname}}</view>
-        <view class="champion-title">冠军</view>
+        <view class="champion-title">赛季冠军</view>
       </view>
     </view>
 
@@ -28,10 +36,17 @@
       </view>
     </view>
 
-    <view class="text-sub" wx:if="{{!item.champion}}" style="font-size:22rpx;">无上榜</view>
+    <view class="text-sub" wx:if="{{!item.champion}}" style="font-size:22rpx;">本季无上榜记录</view>
+
+    <view class="recap-notes" wx:if="{{item.highlights.length}}">
+      <view class="recap-note-item" wx:for="{{item.highlights}}" wx:for-item="note" wx:key="*this">
+        <text class="recap-dot">·</text>
+        <text class="recap-note-text">{{note}}</text>
+      </view>
+    </view>
 
     <view class="my-line" wx:if="{{item.me}}">
-      <text class="my-line-label">我的</text>
+      <text class="my-line-label">我的本季</text>
       <text class="my-line-text">第 {{item.me.rank}} 名 · {{item.me.games}} 局<text wx:if="{{item.me.profitStr}}"> · 盈亏 </text><text wx:if="{{item.me.profitStr}}" class="{{item.me.profit > 0 ? 'text-gain' : item.me.profit < 0 ? 'text-loss' : ''}}">{{item.me.profitStr}}</text> · 胜率 {{item.me.winRate}}%</text>
     </view>
   </view>

@@ -15,6 +15,30 @@
 .ov-label { font-size: 20rpx; color: var(--text-sub); }
 .overview-divider { width: 2rpx; height: 44rpx; background: var(--border); flex-shrink: 0; }
 
+.annual-archive-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 22rpx 28rpx;
+  margin-bottom: 20rpx;
+  border-radius: var(--radius-md);
+  background: #FDFBF6;
+  border: 1rpx solid rgba(201, 169, 97, 0.5);
+  box-shadow: var(--shadow-card);
+}
+.annual-archive-bar:active { opacity: 0.78; }
+.annual-archive-left { display: flex; align-items: center; gap: 14rpx; }
+.annual-archive-tag {
+  padding: 2rpx 12rpx;
+  border-radius: 6rpx;
+  background: rgba(201, 169, 97, 0.16);
+  color: #8E6E2B;
+  font-size: 20rpx;
+  font-weight: 600;
+}
+.annual-archive-title { font-size: 27rpx; font-weight: 600; color: #26221C; }
+.annual-archive-meta { font-size: 23rpx; color: #94732B; font-weight: 500; }
+
 .chart-card { padding: 24rpx 28rpx; margin-bottom: 20rpx; }
 .dim-card { padding: 24rpx 28rpx; margin-bottom: 20rpx; }
 .section-head { display: flex; align-items: center; justify-content: space-between; }

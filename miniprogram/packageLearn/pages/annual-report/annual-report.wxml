@@ -1,0 +1,191 @@
+<view class="annual-page">
+  <view wx:if="{{loading && !report}}" class="loading-box">正在展开手记…</view>
+
+  <block wx:elif="{{report && !report.isEmpty}}">
+    <!-- 多年度卷册切换（有 2 个及以上自然年记录时自动浮现） -->
+    <scroll-view scroll-x class="year-tabs" wx:if="{{availableYears.length > 1}}">
+      <view class="year-tabs-inner">
+        <view
+          wx:for="{{availableYears}}"
+          wx:key="*this"
+          class="year-tab {{selectedYear === item ? 'is-active' : ''}}"
+          data-year="{{item}}"
+          bindtap="onSelectYear"
+        >{{item}} 卷</view>
+      </view>
+    </scroll-view>
+
+    <!-- 卷首题头 -->
+    <view class="masthead-card">
+      <view class="masthead-top">
+        <text class="masthead-eyebrow">STAXKIT · 岁末手记</text>
+        <view class="privacy-pill {{hideNumbers ? 'is-masked' : ''}}" bindtap="onToggleHideNumbers">
+          {{hideNumbers ? '已隐去积分' : '隐去具体积分'}}
+        </view>
+      </view>
+      <view class="masthead-year">{{report.year}} 卷</view>
+      <view class="masthead-sub">
+        <text wx:if="{{nickname}}">{{nickname}} 的牌桌时光与复盘手记</text>
+        <text wx:else>这一年的同桌时光与理性复盘</text>
+      </view>
+    </view>
+
+    <!-- 第一幕：同桌时光 -->
+    <view class="paper-card">
+      <view class="chapter-head">
+        <text class="chapter-no">壹</text>
+        <text class="chapter-title">同桌时光</text>
+      </view>
+
+      <view class="time-hero">
+        <view class="time-stat">
+          <view class="time-num">{{report.companionship.totalGames}}<text class="time-unit">场</text></view>
+          <view class="time-label">全年赴约</view>
+        </view>
+        <view class="time-sep" wx:if="{{report.companionship.hasDuration}}"></view>
+        <view class="time-stat" wx:if="{{report.companionship.hasDuration}}">
+          <view class="time-num">{{report.companionship.totalHoursNum}}<text class="time-unit">小时</text></view>
+          <view class="time-label">并肩同桌</view>
+        </view>
+        <view class="time-sep"></view>
+        <view class="time-stat">
+          <view class="time-num">{{report.companionship.avgPlayers}}<text class="time-unit">人</text></view>
+          <view class="time-label">场均同席</view>
+        </view>
+      </view>
+
+      <view class="fact-list">
+        <view class="fact-row" wx:if="{{report.companionship.favoriteDayText}}">
+          <text class="fact-label">常聚时节</text>
+          <text class="fact-val">偏爱 {{report.companionship.favoriteDayText}} · 跨越 {{report.companionship.activeMonths}} 个月份</text>
+        </view>
+        <view class="fact-row" wx:if="{{report.companionship.longestGame}}">
+          <text class="fact-label">最久一晚</text>
+          <text class="fact-val">{{report.companionship.longestGame.dateStr}} · 同坐 {{report.companionship.longestGame.durationText}}（{{report.companionship.longestGame.playerCount}} 人）</text>
+        </view>
+      </view>
+
+      <view class="companions-box" wx:if="{{report.companionship.topCompanions.length}}">
+        <view class="companions-title">同桌最多的老友</view>
+        <view class="companions-chips">
+          <view class="companion-chip" wx:for="{{report.companionship.topCompanions}}" wx:key="openid">
+            <text class="companion-name">{{item.nickname}}</text>
+            <text class="companion-count">{{item.games}} 场</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 第二幕：年度高光与主场 -->
+    <view class="paper-card">
+      <view class="chapter-head">
+        <text class="chapter-no">贰</text>
+        <text class="chapter-title">年度节奏与高光</text>
+      </view>
+
+      <view class="score-strip">
+        <view class="score-cell">
+          <view class="score-val">{{report.highlights.winRate}}%</view>
+          <view class="score-lbl">全年胜率</view>
+        </view>
+        <view class="score-cell">
+          <view class="score-val">{{report.highlights.wins}} 胜 {{report.highlights.losses}} 负</view>
+          <view class="score-lbl">场次分布</view>
+        </view>
+        <view class="score-cell">
+          <view
+            wx:if="{{!hideNumbers}}"
+            class="score-val {{report.highlights.totalProfit > 0 ? 'is-gain' : report.highlights.totalProfit < 0 ? 'is-loss' : ''}}"
+          >{{report.highlights.totalProfitStr}}</view>
+          <view wx:else class="score-val is-neutral">{{report.highlights.maskedStateStr}}</view>
+          <view class="score-lbl">{{hideNumbers ? '年度状态' : '累计积分'}}</view>
+        </view>
+      </view>
+
+      <view class="highlight-cards">
+        <view class="hl-item" wx:if="{{report.highlights.highlightGame}}">
+          <view class="hl-head">
+            <text class="hl-tag">{{report.highlights.highlightGame.kind}}</text>
+            <text class="hl-date">{{report.highlights.highlightGame.dateStr}}</text>
+          </view>
+          <view class="hl-main">
+            <text class="hl-name ellipsis">{{report.highlights.highlightGame.name}}</text>
+            <text class="hl-score" wx:if="{{!hideNumbers}}">{{report.highlights.highlightGame.valueText}}</text>
+            <text class="hl-score is-masked" wx:else>{{report.highlights.highlightGame.maskedValueText}}</text>
+          </view>
+          <view class="hl-meta" wx:if="{{report.highlights.highlightGame.metaText}}">{{report.highlights.highlightGame.metaText}}</view>
+        </view>
+
+        <view class="hl-grid">
+          <view class="hl-mini" wx:if="{{report.highlights.comfortZone}}">
+            <view class="hl-mini-label">最稳主场</view>
+            <view class="hl-mini-title">{{report.highlights.comfortZone.label}}</view>
+            <view class="hl-mini-sub">{{report.highlights.comfortZone.detail}}</view>
+          </view>
+          <view class="hl-mini">
+            <view class="hl-mini-label">年度节律</view>
+            <view class="hl-mini-title">{{report.highlights.rhythmBadge}}</view>
+            <view class="hl-mini-sub">真实样本沉淀</view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 第三幕：理性复盘镜 -->
+    <view class="paper-card">
+      <view class="chapter-head">
+        <text class="chapter-no">叁</text>
+        <text class="chapter-title">理性复盘镜</text>
+      </view>
+
+      <view class="mirror-list">
+        <view class="mirror-row" wx:for="{{report.mirror}}" wx:key="tag">
+          <text class="mirror-tag">{{item.tag}}</text>
+          <text class="mirror-text">{{hideNumbers ? item.maskedText : item.text}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 第四幕：岁末一字 · 观象收束 -->
+    <view class="paper-card word-seal-card" wx:if="{{report.annualWord}}">
+      <view class="seal-eyebrow">肆 · {{report.year}} 岁末一字</view>
+
+      <view class="seal-word">{{report.annualWord.word}}</view>
+      <view class="seal-divider"></view>
+
+      <view class="seal-verse">
+        <view class="seal-verse-line" wx:for="{{report.annualWord.verseLines}}" wx:key="*this">{{item}}</view>
+      </view>
+
+      <view class="seal-hex" wx:if="{{report.annualWord.hexagram}}">
+        <view class="seal-glyph">
+          <view
+            wx:for="{{report.annualWord.hexagram.displayLines}}"
+            wx:key="pos"
+            class="seal-yao"
+          >
+            <block wx:if="{{item.yang}}">
+              <view class="seal-bar seal-bar--full"></view>
+            </block>
+            <block wx:else>
+              <view class="seal-bar seal-bar--half"></view>
+              <view class="seal-bar seal-bar--half"></view>
+            </block>
+          </view>
+        </view>
+        <view class="seal-hex-name">{{report.annualWord.hexagram.name}} · {{report.annualWord.hexagram.tag}}</view>
+        <view class="seal-maxim">{{report.annualWord.hexagram.sourceLabel}} · {{report.annualWord.hexagram.maxim}}</view>
+      </view>
+
+      <view class="seal-reason">{{report.annualWord.reason}}</view>
+    </view>
+
+    <view class="footnote">牌是媒介，人才是主角 · 仅作朋友局娱乐积分手记留存</view>
+  </block>
+
+  <view wx:else class="paper-card empty-annual">
+    <view class="seal-eyebrow">STAXKIT · 岁末手记</view>
+    <view class="seal-word" wx:if="{{report && report.annualWord}}">{{report.annualWord.word}}</view>
+    <view class="empty-desc">暂无本年度已结束记录，与好友同桌一场后即可在此翻阅年度手记。</view>
+  </view>
+</view>

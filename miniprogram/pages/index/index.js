@@ -4,6 +4,10 @@ const SUNZI = require('../../utils/sunzi.js')
 const { warmRecentGames } = require('../../utils/game-view.js')
 const { getDailyWord } = require('../../utils/dailyWord.js')
 const {
+  resolveAnnualEntry,
+  markAnnualPrompted
+} = require('../../utils/annual-report.js')
+const {
   fetchAllGames,
   getCachedGames,
   getCacheVersion,
@@ -22,7 +26,9 @@ Page(require('../../utils/live-view.js').liveGamesPage({
     dailyWord: { word: '', date: '', verse: '', verseLines: [], hexagram: null },
     showWordPopup: false,
     popupFace: 'word',
-    hexAnimating: false
+    hexAnimating: false,
+    showAnnualInvite: false,
+    annualBanner: { show: false, year: 0, games: 0 }
   },
 
   onLoad() {
@@ -38,6 +44,8 @@ Page(require('../../utils/live-view.js').liveGamesPage({
   },
 
   async onShow() {
+    // 返回首页时同步刷新年度手记已阅退隐状态（阅后 0ms 自动收起横条，无需等待网络节流）
+    this._refreshAnnualFromCache()
     // 30s 内不重复拉取；但缓存版本变了（刚结算/删除）立即刷新
     const ver = getCacheVersion()
     if (this._lastFetch && Date.now() - this._lastFetch < 30000 && this._cacheVer === ver) return
@@ -93,7 +101,7 @@ Page(require('../../utils/live-view.js').liveGamesPage({
           .get(),
         fetchAllGames(openid)
       ])
-      this._applyRecent(ongoingRes.data, endedAll, openid)
+      this._applyRecent(ongoingRes.data, endedAll, openid, { fromServer: true })
       warmRecentGames([...(ongoingRes.data || []), ...endedAll])
       // 回写快照供下次冷启动秒开
       try {
@@ -108,8 +116,46 @@ Page(require('../../utils/live-view.js').liveGamesPage({
     }
   },
 
-  _applyRecent(ongoingList, endedAll, openid = app.globalData.openid) {
+  _refreshAnnualFromCache() {
+    const openid = this.data.myOpenid || app.globalData.openid || ''
+    if (!openid || !this._endedAllSnapshot) return
+    const hasOngoing = (this.data.recentGames || []).some(g => g._status === 'ongoing')
+    this._syncAnnualEntry(openid, this._endedAllSnapshot, hasOngoing, false)
+  },
+
+  _syncAnnualEntry(openid, endedAll, hasOngoingGame, allowPopup) {
+    if (!openid) return
+    const entry = resolveAnnualEntry({
+      games: endedAll || [],
+      openid,
+      hasOngoingGame: !!hasOngoingGame
+    })
+    const nextBanner = {
+      show: entry.showHomeBanner,
+      year: entry.targetYear,
+      games: entry.targetYearGames
+    }
+    const patch = {}
+    if (
+      nextBanner.show !== this.data.annualBanner.show ||
+      nextBanner.year !== this.data.annualBanner.year ||
+      nextBanner.games !== this.data.annualBanner.games
+    ) {
+      patch.annualBanner = nextBanner
+    }
+    if (allowPopup && entry.shouldAutoPopup && !this.data.showWordPopup && !this.data.showAnnualInvite) {
+      markAnnualPrompted(openid, entry.targetYear)
+      patch.showAnnualInvite = true
+    } else if (hasOngoingGame && this.data.showAnnualInvite) {
+      patch.showAnnualInvite = false
+    }
+    if (Object.keys(patch).length) this.setData(patch)
+  },
+
+  _applyRecent(ongoingList, endedAll, openid = app.globalData.openid, opts = {}) {
     const ongoing = (ongoingList || []).map(g => ({ ...g, _status: 'ongoing' }))
+    this._endedAllSnapshot = endedAll || []
+    this._syncAnnualEntry(openid, endedAll || [], ongoing.length > 0, !!opts.fromServer)
     const ended = (endedAll || []).slice(0, 5).map(g => {
       const profit = gameScore(g, openid) || 0
       return {
@@ -154,6 +200,20 @@ Page(require('../../utils/live-view.js').liveGamesPage({
   },
   onHideWordPopup() {
     this.setData({ showWordPopup: false, popupFace: 'word', hexAnimating: false })
+  },
+  onDismissAnnualInvite() {
+    const openid = this.data.myOpenid || app.globalData.openid || ''
+    if (openid && this.data.annualBanner.year) {
+      markAnnualPrompted(openid, this.data.annualBanner.year)
+    }
+    this.setData({ showAnnualInvite: false })
+  },
+  onOpenAnnualReport() {
+    const year = this.data.annualBanner.year
+    if (this.data.showAnnualInvite) this.setData({ showAnnualInvite: false })
+    wx.navigateTo({
+      url: `/packageLearn/pages/annual-report/annual-report${year ? `?year=${year}` : ''}`
+    })
   },
 
   onOpenGame(e) {

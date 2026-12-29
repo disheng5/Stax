@@ -8,6 +8,7 @@ const {
 } = require('../../utils/game-data.js')
 const { computeGameStats, gameScore, sortDimensionRows, positionKey } = require('../../utils/stats.js')
 const { buildTrendNote, buildTrendSignals } = require('../../utils/analytics.js')
+const { resolveAnnualEntry } = require('../../utils/annual-report.js')
 const app = getApp()
 const { batchRender } = require('../../utils/render.js')
 
@@ -24,7 +25,8 @@ Page(require('../../utils/live-view.js').liveGamesPage({
     dimData: [],
     aiExpanded: false,
     aiSummary: [],
-    aiItems: []
+    aiItems: [],
+    annualArchive: { show: false, year: 0, label: '' }
   },
 
   onLoad() {
@@ -84,7 +86,18 @@ Page(require('../../utils/live-view.js').liveGamesPage({
       }
     })
     this._rawGames = filtered
-    this.setData({ games, loading: false })
+    const entry = resolveAnnualEntry({ games: filtered, openid })
+    const annualArchive = entry.showHistoryArchive
+      ? {
+        show: true,
+        year: entry.archiveYear,
+        label:
+            entry.volumeCount > 1
+              ? `共 ${entry.volumeCount} 卷 · ${entry.archiveYear} 卷`
+              : `${entry.archiveYear} 卷`
+      }
+      : { show: false, year: 0, label: '' }
+    this.setData({ games, loading: false, annualArchive })
     this._computeChart(openid, filtered)
     // The complete source snapshot drives every section in the same render.
     this._computeStats(openid, filtered)
@@ -248,6 +261,13 @@ Page(require('../../utils/live-view.js').liveGamesPage({
 
   onToggleAi() {
     this.setData({ aiExpanded: !this.data.aiExpanded })
+  },
+
+  onOpenAnnualArchive() {
+    const year = this.data.annualArchive.year
+    wx.navigateTo({
+      url: `/packageLearn/pages/annual-report/annual-report${year ? `?year=${year}` : ''}`
+    })
   },
 
   onOpenGame(e) {

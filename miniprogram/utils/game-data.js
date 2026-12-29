@@ -5,7 +5,8 @@ let _version = 0
 let _invalidated = false
 const _inFlight = new Map()
 const CACHE_TTL = 30000
-const STALE_CACHE_TTL = 10 * 60 * 1000
+// 本地持久快照保留 30 天供冷启动 0ms 首屏直出，后台静默按摘要增量校准
+const STALE_CACHE_TTL = 30 * 24 * 60 * 60 * 1000
 const SNAPSHOT_STORE_KEY = 'stax_game_snapshots_v1'
 const SNAPSHOT_TTL = 2 * 24 * 60 * 60 * 1000
 const SNAPSHOT_LIMIT = 12
@@ -165,12 +166,98 @@ function clearGamesCache() {
   }
 }
 
+const MANIFEST_FIELDS = {
+  _id: true,
+  name: true,
+  startedAt: true,
+  endedAt: true,
+  deletedAt: true,
+  hiddenForOpenids: true,
+  excludeFromSeason: true,
+  stateRevision: true,
+  txRevision: true,
+  extraCost: true,
+  expenseMode: true,
+  aaMode: true,
+  scoreRatio: true
+}
+
+function _isVisibleForPlayer(game, openid) {
+  return (
+    !!game &&
+    !game.deletedAt &&
+    !(Array.isArray(game.hiddenForOpenids) && game.hiddenForOpenids.includes(openid)) &&
+    (game.players || []).some(p => p.openid === openid && !p.eliminatedAt)
+  )
+}
+
+function _isHeaderHidden(header, openid) {
+  return (
+    !header ||
+    !!header.deletedAt ||
+    (Array.isArray(header.hiddenForOpenids) && header.hiddenForOpenids.includes(openid))
+  )
+}
+
+function _sameGameRevision(cached, header) {
+  if (!cached || !header || !Array.isArray(cached.players)) return false
+  return (
+    String(cached.name || '') === String(header.name || '') &&
+    Number(cached.stateRevision ?? cached.txRevision ?? 0) ===
+      Number(header.stateRevision ?? header.txRevision ?? 0) &&
+    Number(cached.extraCost ?? 0) === Number(header.extraCost ?? 0) &&
+    String(cached.expenseMode || cached.aaMode || '') ===
+      String(header.expenseMode || header.aaMode || '') &&
+    Number(cached.scoreRatio || 1) === Number(header.scoreRatio || 1) &&
+    Boolean(cached.excludeFromSeason) === Boolean(header.excludeFromSeason)
+  )
+}
+
+function _readBaseMap(openid) {
+  const list =
+    _cache && _cacheOpenid === openid && Array.isArray(_cache)
+      ? _cache
+      : _hydrate(openid, STALE_CACHE_TTL) || []
+  const map = new Map()
+  list.forEach(g => {
+    if (g && g._id && Array.isArray(g.players)) map.set(g._id, g)
+  })
+  return map
+}
+
+async function _paginateQuery(buildQuery, pageSize, totalHint) {
+  const out = []
+  if (typeof totalHint === 'number' && totalHint > pageSize) {
+    for (let skip = pageSize; skip < totalHint; skip += pageSize * 5) {
+      const fetches = []
+      for (let s = skip; s < Math.min(skip + pageSize * 5, totalHint); s += pageSize) {
+        fetches.push(buildQuery().skip(s).limit(pageSize).get())
+      }
+      const results = await Promise.all(fetches)
+      results.forEach(r => {
+        out.push(...(r.data || []))
+      })
+    }
+  } else {
+    for (let skip = pageSize; ; skip += pageSize) {
+      const page = await buildQuery().skip(skip).limit(pageSize).get()
+      const data = page.data || []
+      out.push(...data)
+      if (data.length < pageSize) break
+    }
+  }
+  return out
+}
+
 function getCachedGames(openid, maxAge = STALE_CACHE_TTL) {
   return _hydrate(openid, maxAge) || []
 }
 
 async function readAllGames(openid, opts = {}) {
   const force = opts.force || false
+  const full = opts.full || false
+  // 先读出已持久化的本地快照供超过首屏 20 场后的历史分页增量复用（必须在 _hydrate 改写 _cache 前也可安全读取）
+  const baseMap = !full ? _readBaseMap(openid) : new Map()
   const cached = !force && !_invalidated ? _hydrate(openid, CACHE_TTL) : null
   if (cached) return cached
   const version = _version
@@ -178,45 +265,66 @@ async function readAllGames(openid, opts = {}) {
   const db = wx.cloud.database()
   const _ = db.command
   const PAGE_SIZE = 20
-  const query = () =>
+  const baseWhere = { status: 'ended', players: _.elemMatch({ openid }) }
+  const fullQuery = () =>
     db
       .collection('games')
-      .where({ status: 'ended', players: _.elemMatch({ openid }) })
+      .where(baseWhere)
       .orderBy('endedAt', 'desc')
-  const first = await query().limit(PAGE_SIZE).get()
+  const first = await fullQuery().limit(PAGE_SIZE).get()
 
   let all = first.data || []
   if ((first.data || []).length === PAGE_SIZE) {
     const countRes = await db
       .collection('games')
-      .where({ status: 'ended', players: _.elemMatch({ openid }) })
+      .where(baseWhere)
       .count()
       .catch(() => null)
-    if (countRes && typeof countRes.total === 'number') {
-      const total = countRes.total || PAGE_SIZE
-      for (let skip = PAGE_SIZE; skip < total; skip += PAGE_SIZE * 5) {
-        const fetches = []
-        for (let s = skip; s < Math.min(skip + PAGE_SIZE * 5, total); s += PAGE_SIZE) {
-          fetches.push(query().skip(s).limit(PAGE_SIZE).get())
+    const total = countRes && typeof countRes.total === 'number' ? countRes.total : null
+
+    if (baseMap.size > 0 && _ && typeof _.in === 'function') {
+      try {
+        const manifestQuery = () => {
+          const q = fullQuery()
+          return typeof q.field === 'function' ? q.field(MANIFEST_FIELDS) : q
         }
-        const results = await Promise.all(fetches)
-        results.forEach(r => {
-          all = all.concat(r.data || [])
+        const tailHeaders = await _paginateQuery(manifestQuery, PAGE_SIZE, total)
+        const visibleHeaders = tailHeaders.filter(h => !_isHeaderHidden(h, openid))
+        const dirtyIds = []
+        visibleHeaders.forEach(h => {
+          if (!_sameGameRevision(baseMap.get(h._id), h)) dirtyIds.push(h._id)
         })
+
+        const fetchedDirty = new Map()
+        for (let i = 0; i < dirtyIds.length; i += PAGE_SIZE) {
+          const batchIds = dirtyIds.slice(i, i + PAGE_SIZE)
+          const res = await db
+            .collection('games')
+            .where({ _id: _.in(batchIds) })
+            .limit(PAGE_SIZE)
+            .get()
+          ;(res.data || []).forEach(doc => {
+            if (doc && doc._id) fetchedDirty.set(doc._id, doc)
+          })
+        }
+
+        const tailDocs = visibleHeaders
+          .map(h => (fetchedDirty.has(h._id) ? fetchedDirty.get(h._id) : baseMap.get(h._id)))
+          .filter(Boolean)
+        all = all.concat(tailDocs)
+      } catch (err) {
+        console.warn('[game-data incremental fallback]', err)
+        const tailFull = await _paginateQuery(fullQuery, PAGE_SIZE, total)
+        all = all.concat(tailFull)
       }
     } else {
-      for (let skip = PAGE_SIZE; ; skip += PAGE_SIZE) {
-        const page = await query().skip(skip).limit(PAGE_SIZE).get()
-        const data = page.data || []
-        all = all.concat(data)
-        if (data.length < PAGE_SIZE) break
-      }
+      const tailFull = await _paginateQuery(fullQuery, PAGE_SIZE, total)
+      all = all.concat(tailFull)
     }
   }
 
-  const filtered = [...new Map(all.map(g => [g._id, g])).values()].filter(
-    g => !g.deletedAt && !(g.hiddenForOpenids || []).includes(openid) &&
-      (g.players || []).some(p => p.openid === openid && !p.eliminatedAt)
+  const filtered = [...new Map(all.map(g => [g._id, g])).values()].filter(g =>
+    _isVisibleForPlayer(g, openid)
   )
 
   if (version !== _version) return readAllGames(openid, { force: true })

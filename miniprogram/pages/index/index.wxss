@@ -95,6 +95,103 @@
 .yd-word { font-size: 96rpx; font-weight: 900; color: #fff; font-family: serif; line-height: 1.1; }
 .yd-note { font-size: 26rpx; color: rgba(255,255,255,0.6); font-style: italic; }
 
+/* 跨年季未读轻横条（阅后自动退隐） */
+.annual-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+  padding: 20rpx 26rpx;
+  margin-bottom: 24rpx;
+  border-radius: var(--radius-md);
+  background: #FDFBF6;
+  border: 1rpx solid rgba(201, 169, 97, 0.58);
+  box-shadow: 0 4rpx 16rpx rgba(26, 58, 92, 0.05);
+}
+.annual-strip:active { opacity: 0.78; }
+.annual-strip-left { display: flex; align-items: center; gap: 14rpx; min-width: 0; flex: 1; }
+.annual-strip-badge {
+  flex-shrink: 0;
+  padding: 2rpx 12rpx;
+  border-radius: 8rpx;
+  background: rgba(201, 169, 97, 0.16);
+  color: #8E6E2B;
+  font-size: 20rpx;
+  font-weight: 600;
+}
+.annual-strip-text {
+  font-size: 25rpx;
+  color: #2E2922;
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.annual-strip-arrow {
+  flex-shrink: 0;
+  font-size: 23rpx;
+  color: #94732B;
+  font-weight: 600;
+}
+
+/* 岁末一年一次温和邀约信笺 */
+.annual-invite-card {
+  width: 78vw;
+  max-width: 580rpx;
+  background: #FDFBF6;
+  border: 2rpx solid rgba(201, 169, 97, 0.84);
+  border-radius: 28rpx;
+  padding: 52rpx 44rpx 42rpx;
+  box-sizing: border-box;
+  text-align: center;
+  box-shadow: 0 24rpx 64rpx rgba(14, 26, 42, 0.22);
+  animation: cardReveal 0.22s ease-out;
+}
+.annual-invite-eyebrow {
+  font-size: 21rpx;
+  color: rgba(156, 125, 58, 0.88);
+  letter-spacing: 4rpx;
+  text-indent: 4rpx;
+  margin-bottom: 18rpx;
+}
+.annual-invite-year {
+  font-size: 64rpx;
+  font-weight: 900;
+  color: #1A1A1A;
+  font-family: serif;
+  letter-spacing: 4rpx;
+  text-indent: 4rpx;
+  line-height: 1.15;
+  margin-bottom: 28rpx;
+}
+.annual-invite-desc {
+  font-size: 28rpx;
+  color: #3D372E;
+  line-height: 1.75;
+  margin-bottom: 38rpx;
+}
+.annual-invite-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20rpx;
+}
+.annual-invite-btn {
+  padding: 16rpx 56rpx;
+  border-radius: 999rpx;
+  background: #1A3A5C;
+  color: #FDFBF6;
+  font-size: 27rpx;
+  font-weight: 600;
+  letter-spacing: 2rpx;
+}
+.annual-invite-btn:active { opacity: 0.82; }
+.annual-invite-later {
+  font-size: 24rpx;
+  color: #8E8474;
+  padding: 4rpx 16rpx;
+}
+
 .section-head {
   display: flex;
   align-items: baseline;
