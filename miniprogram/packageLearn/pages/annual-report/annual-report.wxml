@@ -49,11 +49,11 @@
     easing-function="easeOutCubic"
     bindchange="onSlideChange"
   >
-    <!-- ================= 01 / 序章：启封大字报 ================= -->
+    <!-- ================= 01 / 序章：首尾时光胶囊与启封大字报 ================= -->
     <swiper-item>
       <view class="slide {{currentSlide === 0 ? 'is-active' : ''}}" style="padding-top: {{slideTopPad}}px;">
         <view class="slide-body slide-body--cover">
-          <view class="overline anim-1">STAXKIT ANNUAL · 01 / 06</view>
+          <view class="overline anim-1">STAXKIT ANNUAL CHRONICLE · 01 / 06</view>
 
           <view class="cover-year-wrap anim-2">
             <text class="cover-giant-year">{{report.year}}</text>
@@ -61,15 +61,21 @@
           </view>
 
           <view class="cover-headline anim-2">牌是媒介，人才是主角。</view>
+          <view class="journey-capsule anim-2" wx:if="{{report.companionship.journeyCapsule}}">
+            {{report.companionship.journeyCapsule}}
+          </view>
 
           <view class="story-narrative anim-3">
-            <view class="sn-line" wx:if="{{nickname}}">{{nickname}}，这一年你共赴约 <text class="sn-em">{{report.companionship.totalGames}}</text> 场牌局</view>
-            <view class="sn-line" wx:else>这一年，你共赴约 <text class="sn-em">{{report.companionship.totalGames}}</text> 场朋友牌局</view>
+            <view class="sn-line">
+              <text wx:if="{{nickname}}">{{nickname}}，这一年共赴约 </text>
+              <text wx:else>这一年，你共赴约 </text>
+              <text class="sn-em">{{report.companionship.totalGames}}</text> 场 · 切磋 <text class="sn-em">{{report.companionship.totalHands}}</text> 手
+            </view>
             <view class="sn-line" wx:if="{{report.companionship.hasDuration}}">
-              在桌边并肩度过 <text class="sn-em">{{report.companionship.totalHoursNum}}</text> 小时
+              在牌桌旁并肩度过 <text class="sn-em">{{report.companionship.totalHoursNum}}</text> 小时
             </view>
             <view class="sn-line" wx:if="{{report.companionship.uniqueFriendsCount > 0}}">
-              与 <text class="sn-em">{{report.companionship.uniqueFriendsCount}}</text> 位好友留下了同席切磋的记忆
+              与 <text class="sn-em">{{report.companionship.uniqueFriendsCount}}</text> 位老友留下了同席记忆
             </view>
           </view>
         </view>
@@ -81,21 +87,21 @@
       </view>
     </swiper-item>
 
-    <!-- ================= 02 / 第一幕：深夜与四时轨迹 ================= -->
+    <!-- ================= 02 / 第一幕：深夜记忆与牌桌温度轨迹 ================= -->
     <swiper-item>
       <view class="slide {{currentSlide === 1 ? 'is-active' : ''}}" style="padding-top: {{slideTopPad}}px;">
         <view class="slide-body">
-          <view class="overline anim-1">TIME &amp; RHYTHM · 02 / 06</view>
+          <view class="overline anim-1">TIME &amp; INTENSITY · 02 / 06</view>
 
           <view class="hook-lead anim-2">{{report.companionship.nightHook.lead}}</view>
           <view class="giant-focus anim-2">{{report.companionship.nightHook.hero}}</view>
           <view class="hook-sub anim-2">{{report.companionship.nightHook.sub}}</view>
 
-          <!-- 12 个月流金地平线韵律图 -->
+          <!-- 12 个月流金地平线 + 牌桌温度（常态基准 50） -->
           <view class="glass-stage anim-3">
             <view class="stage-head">
-              <text class="stage-title">十二月轨迹</text>
-              <text class="stage-meta">{{report.timeline.peakMonthText}}</text>
+              <text class="stage-title">十二月轨迹 · 登场均强度 {{report.timeline.avgIntensity}}</text>
+              <text class="stage-meta">{{report.timeline.intensityTier}}档（常态50）</text>
             </view>
 
             <view class="horizon-chart">
@@ -110,13 +116,16 @@
               </view>
             </view>
 
-            <view class="stage-foot">{{report.timeline.evolutionText}}</view>
+            <view class="stage-foot">
+              <view>{{report.timeline.evolutionText}}</view>
+              <view class="stage-peak" wx:if="{{report.timeline.peakBattleText}}">{{report.timeline.peakBattleText}}</view>
+            </view>
           </view>
 
           <view class="duo-strip anim-3">
             <view class="duo-cell" wx:if="{{report.companionship.longestGame}}">
               <view class="duo-val">{{report.companionship.longestGame.durationText}}</view>
-              <view class="duo-lbl">全年最久单局（{{report.companionship.longestGame.dateStr}}）</view>
+              <view class="duo-lbl">最长鏖战（{{report.companionship.longestGame.dateStr}}）</view>
             </view>
             <view class="duo-cell">
               <view class="duo-val">{{report.companionship.hoursPerHandText}}</view>
@@ -126,24 +135,25 @@
         </view>
 
         <view class="swipe-cue" bindtap="onNextSlide">
-          <text class="swipe-cue-text">继续上滑 · 看看同桌知己</text>
+          <text class="swipe-cue-text">继续上滑 · 黄金座次与老友</text>
           <text class="swipe-cue-chevron">⌄</text>
         </view>
       </view>
     </swiper-item>
 
-    <!-- ================= 03 / 第二幕：同席知己 ================= -->
+    <!-- ================= 03 / 第二幕：同席搭子与 1—9 号黄金座次谱 ================= -->
     <swiper-item>
       <view class="slide {{currentSlide === 2 ? 'is-active' : ''}}" style="padding-top: {{slideTopPad}}px;">
         <view class="slide-body">
-          <view class="overline anim-1">COMPANIONS · 03 / 06</view>
+          <view class="overline anim-1">COMPANIONS &amp; SEATS · 03 / 06</view>
 
           <block wx:if="{{report.companionship.topCompanion}}">
-            <view class="hook-lead anim-2">这一年，与你同桌最默契的老友是</view>
+            <view class="hook-lead anim-2">铁打的同桌老友</view>
             <view class="giant-focus giant-focus--name anim-2">{{report.companionship.topCompanion.nickname}}</view>
-            <view class="hook-sub anim-2">
-              你们在牌桌重逢 <text class="gold-inline">{{report.companionship.topCompanion.games}} 场</text>
+            <view class="hook-sub hook-sub--tight anim-2">
+              全年同席 <text class="gold-inline">{{report.companionship.topCompanion.games}} 场</text>
               <text wx:if="{{report.companionship.topCompanion.hoursText}}"> · 并肩 {{report.companionship.topCompanion.hoursText}}</text>
+              <text wx:if="{{report.companionship.hostCount > 0}}"> · 你发起组局 {{report.companionship.hostCount}} 场</text>
             </view>
 
             <view class="vinyl-list anim-3">
@@ -162,31 +172,52 @@
           <block wx:else>
             <view class="hook-lead anim-2">这一年的牌桌相聚</view>
             <view class="giant-focus anim-2">场均 {{report.companionship.avgPlayers}} 人</view>
-            <view class="hook-sub anim-2">在熟悉的圈子节奏里切磋牌艺</view>
+            <view class="hook-sub anim-2">偏爱在 {{report.companionship.favoriteDayName}} 相聚（{{report.companionship.favoriteDayCount}} 场）</view>
           </block>
 
-          <view class="companion-footnote anim-3">
-            <text>偏爱在 {{report.companionship.favoriteDayName}} 相聚（{{report.companionship.favoriteDayCount}} 场）</text>
-            <text wx:if="{{report.companionship.hostCount > 0}}"> · 其中 {{report.companionship.hostCount}} 场由你发起组局</text>
+          <!-- 个人 1—9 号座位实测谱（采纳自全员年鉴“座位风水谱”） -->
+          <view class="seat-stage anim-3" wx:if="{{report.companionship.seatSpectrum.hasData}}">
+            <view class="seat-stage-head">
+              <text class="ss-title">个人 1—9 号座次实测</text>
+              <text class="ss-best">★ {{report.companionship.seatSpectrum.bestCaption}}</text>
+            </view>
+            <view class="seat-spectrum">
+              <view
+                wx:for="{{report.companionship.seatSpectrum.list}}"
+                wx:key="seat"
+                class="ss-col {{item.isBest ? 'is-best' : ''}} {{item.games === 0 ? 'is-empty' : ''}}"
+              >
+                <view class="ss-no">{{item.seat}}号</view>
+                <view class="ss-wr">{{item.winRateText}}</view>
+                <view class="ss-sub">{{item.mvps > 0 ? item.mvps + '冠' : item.games + '场'}}</view>
+              </view>
+            </view>
+          </view>
+
+          <view class="companion-footnote anim-3" wx:else>
+            <text>黄金牌局日：{{report.companionship.favoriteDayName}}（{{report.companionship.favoriteDayCount}} 场） · 场均 {{report.companionship.avgPlayers}} 人同席</text>
           </view>
         </view>
 
         <view class="swipe-cue" bindtap="onNextSlide">
-          <text class="swipe-cue-text">继续上滑 · 解锁牌风画像</text>
+          <text class="swipe-cue-text">继续上滑 · 解锁牌风与勋章</text>
           <text class="swipe-cue-chevron">⌄</text>
         </view>
       </view>
     </swiper-item>
 
-    <!-- ================= 04 / 第三幕：年度画像与高光票根 ================= -->
+    <!-- ================= 04 / 第三幕：年度画像、桌边单项印记与高光票根 ================= -->
     <swiper-item>
       <view class="slide {{currentSlide === 3 ? 'is-active' : ''}}" style="padding-top: {{slideTopPad}}px;">
         <view class="slide-body">
-          <view class="overline anim-1">PERSONA &amp; PEAK · 04 / 06</view>
+          <view class="overline anim-1">PERSONA &amp; HONORS · 04 / 06</view>
 
-          <view class="hook-lead anim-2">你的 {{report.year}} 年度牌风画像</view>
+          <view class="persona-header anim-2">
+            <text class="hook-lead" style="margin-bottom:0;">你的 {{report.year}} 牌风画像</text>
+            <text class="water-pill water-pill--{{report.highlights.waterState}}">{{report.highlights.maskedStateStr}}</text>
+          </view>
           <view class="persona-title anim-2">{{report.annualWord.personaTitle}}</view>
-          <view class="hook-sub anim-2">{{report.annualWord.personaSub}}</view>
+          <view class="hook-sub hook-sub--tight anim-2">{{report.annualWord.personaSub}}</view>
 
           <view class="trio-metrics anim-3">
             <view class="tm-box">
@@ -196,12 +227,27 @@
             <view class="tm-sep"></view>
             <view class="tm-box">
               <view class="tm-num">{{report.highlights.mvpCount}}<text class="tm-unit">次</text></view>
-              <view class="tm-lbl">全场头名</view>
+              <view class="tm-lbl">当场头名</view>
             </view>
             <view class="tm-sep"></view>
-            <view class="tm-box">
+            <view class="tm-box" wx:if="{{report.highlights.oneBulletWins > 0}}">
+              <view class="tm-num">{{report.highlights.oneBulletWins}}<text class="tm-unit">次</text></view>
+              <view class="tm-lbl">一手取胜</view>
+            </view>
+            <view class="tm-box" wx:elif="{{report.highlights.comebackWins > 0}}">
+              <view class="tm-num">{{report.highlights.comebackWins}}<text class="tm-unit">次</text></view>
+              <view class="tm-lbl">逆风翻盘</view>
+            </view>
+            <view class="tm-box" wx:else>
               <view class="tm-num">{{report.highlights.lowHandRate}}<text class="tm-unit">%</text></view>
               <view class="tm-lbl">2手内轻装率</view>
+            </view>
+          </view>
+
+          <!-- 个人桌边单项印记签（一手封神/夺魁效率/连胜/逆风翻盘/跨凌晨/主理） -->
+          <view class="honor-badges anim-3" wx:if="{{report.highlights.personalBadges.length}}">
+            <view class="hb-chip" wx:for="{{report.highlights.personalBadges}}" wx:key="*this">
+              ✦ {{item}}
             </view>
           </view>
 
@@ -242,7 +288,7 @@
 
           <view class="mirror-hero anim-2">
             <view class="mh-left">
-              <view class="mh-label">{{hideNumbers ? '年度历练状态' : '全年累计积分'}}</view>
+              <view class="mh-label">{{hideNumbers ? '年度水位状态' : '全年累计积分'}}</view>
               <view
                 wx:if="{{!hideNumbers}}"
                 class="mh-val {{report.highlights.totalProfit > 0 ? 'is-pos' : report.highlights.totalProfit < 0 ? 'is-neg' : ''}}"
@@ -250,8 +296,8 @@
               <view wx:else class="mh-val is-masked">{{report.highlights.maskedStateStr}}</view>
             </view>
             <view class="mh-right">
-              <view class="mh-record">{{report.highlights.wins}} 胜 {{report.highlights.losses}} 负</view>
-              <view class="mh-hands">场均 {{report.highlights.avgHandsNum}} 手</view>
+              <view class="mh-record">{{report.highlights.wins}} 胜 {{report.highlights.losses}} 负<text wx:if="{{report.highlights.evens > 0}}"> {{report.highlights.evens}} 平</text></view>
+              <view class="mh-hands">累计 {{report.companionship.totalHands}} 手 · 场均 {{report.highlights.avgHandsNum}} 手</view>
             </view>
           </view>
 
@@ -273,70 +319,77 @@
       </view>
     </swiper-item>
 
-    <!-- ================= 06 / 终章：一屏典藏海报卡（可直接截屏分享） ================= -->
+    <!-- ================= 06 / 终章：一屏宋版双线宣纸藏书票（可直接截屏分享） ================= -->
     <swiper-item>
       <view class="slide slide--finale {{currentSlide === 5 ? 'is-active' : ''}}" style="padding-top: {{slideTopPad}}px;">
         <view class="slide-body slide-body--finale">
-          <!-- 典藏宣纸总览海报卡 -->
           <view class="poster-card anim-2">
-            <view class="pc-head">
-              <text class="pc-brand">STAXKIT · {{report.year}} 年度签</text>
-              <text class="pc-user" wx:if="{{nickname}}">@{{nickname}}</text>
-            </view>
-
-            <view class="pc-word-stage">
-              <view class="pc-word">{{report.annualWord.word}}</view>
-              <view class="pc-red-seal">{{report.annualWord.personaTitle}}</view>
-            </view>
-
-            <view class="pc-verse">
-              <view class="pc-verse-line" wx:for="{{report.annualWord.verseLines}}" wx:key="*this">{{item}}</view>
-            </view>
-
-            <view class="pc-hex" wx:if="{{report.annualWord.hexagram}}">
-              <view class="pc-glyph">
-                <view wx:for="{{report.annualWord.hexagram.displayLines}}" wx:key="pos" class="pc-yao">
-                  <block wx:if="{{item.yang}}">
-                    <view class="pc-bar pc-bar--full"></view>
-                  </block>
-                  <block wx:else>
-                    <view class="pc-bar pc-bar--half"></view>
-                    <view class="pc-bar pc-bar--half"></view>
-                  </block>
+            <view class="poster-inner-frame">
+              <view class="pc-head">
+                <text class="pc-brand">STAXKIT · {{report.year}} 桌边藏书签</text>
+                <view class="pc-head-right">
+                  <text class="pc-user" wx:if="{{nickname}}">{{nickname}}</text>
+                  <text class="pc-water pc-water--{{report.highlights.waterState}}">{{report.highlights.waterBadgeText}}</text>
                 </view>
               </view>
-              <view class="pc-hex-meta">{{report.annualWord.hexagram.name}} · {{report.annualWord.hexagram.sourceLabel}}：{{report.annualWord.hexagram.maxim}}</view>
-            </view>
 
-            <view class="pc-reason">{{report.annualWord.reason}}</view>
+              <view class="pc-word-stage">
+                <view class="pc-word">{{report.annualWord.word}}</view>
+                <view class="pc-red-seal">{{report.annualWord.personaTitle}}</view>
+              </view>
 
-            <!-- 内嵌四列年度核心成绩条，一张截图完整囊括全年记忆 -->
-            <view class="pc-summary-bar">
-              <view class="pcs-col">
-                <view class="pcs-val">{{report.companionship.totalGames}}场</view>
-                <view class="pcs-lbl">全年赴约</view>
+              <view class="pc-verse">
+                <view class="pc-verse-line" wx:for="{{report.annualWord.verseLines}}" wx:key="*this">{{item}}</view>
               </view>
-              <view class="pcs-col" wx:if="{{report.companionship.hasDuration}}">
-                <view class="pcs-val">{{report.companionship.totalHoursNum}}h</view>
-                <view class="pcs-lbl">并肩同桌</view>
+
+              <view class="pc-hex" wx:if="{{report.annualWord.hexagram}}">
+                <view class="pc-glyph">
+                  <view wx:for="{{report.annualWord.hexagram.displayLines}}" wx:key="pos" class="pc-yao">
+                    <block wx:if="{{item.yang}}">
+                      <view class="pc-bar pc-bar--full"></view>
+                    </block>
+                    <block wx:else>
+                      <view class="pc-bar pc-bar--half"></view>
+                      <view class="pc-bar pc-bar--half"></view>
+                    </block>
+                  </view>
+                </view>
+                <view class="pc-hex-meta">{{report.annualWord.hexagram.name}} · {{report.annualWord.hexagram.sourceLabel}}：{{report.annualWord.hexagram.maxim}}</view>
               </view>
-              <view class="pcs-col">
-                <view class="pcs-val">{{report.highlights.winRate}}%</view>
-                <view class="pcs-lbl">全年胜率</view>
+
+              <view class="pc-imprint" wx:if="{{report.highlights.signatureImprint}}">
+                {{report.highlights.signatureImprint}}
               </view>
-              <view class="pcs-col">
-                <view class="pcs-val" wx:if="{{!hideNumbers}}">{{report.highlights.totalProfitStr}}</view>
-                <view class="pcs-val" wx:else>{{report.highlights.mvpCount}}次</view>
-                <view class="pcs-lbl">{{hideNumbers ? '全场头名' : '累计积分'}}</view>
+              <view class="pc-reason">{{report.annualWord.reason}}</view>
+
+              <!-- 内嵌四列年度核心成绩条 -->
+              <view class="pc-summary-bar">
+                <view class="pcs-col">
+                  <view class="pcs-val">{{report.companionship.totalGames}}场</view>
+                  <view class="pcs-lbl">全年赴约</view>
+                </view>
+                <view class="pcs-col" wx:if="{{report.companionship.hasDuration}}">
+                  <view class="pcs-val">{{report.companionship.totalHoursNum}}h</view>
+                  <view class="pcs-lbl">并肩同桌</view>
+                </view>
+                <view class="pcs-col">
+                  <view class="pcs-val">{{report.highlights.winRate}}%</view>
+                  <view class="pcs-lbl">全年胜率</view>
+                </view>
+                <view class="pcs-col">
+                  <view class="pcs-val" wx:if="{{!hideNumbers}}">{{report.highlights.totalProfitStr}}</view>
+                  <view class="pcs-val" wx:else>{{report.highlights.mvpCount}}冠</view>
+                  <view class="pcs-lbl">{{hideNumbers ? '当场头名' : '累计积分'}}</view>
+                </view>
               </view>
             </view>
           </view>
 
           <view class="finale-actions anim-3">
             <view class="fa-ghost" bindtap="onReplayFirst">重看首屏 ↺</view>
-            <button class="fa-share" open-type="share">分享 StaxKit</button>
+            <button class="fa-share" open-type="share">分享给牌友</button>
           </view>
-          <view class="finale-tip anim-3">可直接截屏保存上方年度藏书签</view>
+          <view class="finale-tip anim-3">可直接截屏保存上方年度藏书签（点右上角可切换隐去积分）</view>
         </view>
       </view>
     </swiper-item>
@@ -345,11 +398,13 @@
   <!-- 空状态兜底 -->
   <view wx:else class="empty-stage" style="padding-top: {{slideTopPad + 40}}px;">
     <view class="poster-card">
-      <view class="pc-head">
-        <text class="pc-brand">STAXKIT · 岁末手记</text>
+      <view class="poster-inner-frame">
+        <view class="pc-head">
+          <text class="pc-brand">STAXKIT · 岁末手记</text>
+        </view>
+        <view class="pc-word" wx:if="{{report && report.annualWord}}">{{report.annualWord.word}}</view>
+        <view class="pc-reason">暂无本年度已结束记录，与好友同桌一场后即可在此启封你的年度手记。</view>
       </view>
-      <view class="pc-word" wx:if="{{report && report.annualWord}}">{{report.annualWord.word}}</view>
-      <view class="pc-reason">暂无本年度已结束记录，与好友同桌一场后即可在此启封你的年度手记。</view>
     </view>
   </view>
 </view>

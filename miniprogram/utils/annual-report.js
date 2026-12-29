@@ -1,17 +1,20 @@
 // utils/annual-report.js —— 个人年度手记（纯本地同步计算、多年度分卷、客观理性善意）
-// 设计原则：
-// 1. 零网络依赖：完全基于本人本地已结束战绩计算，耗时 < 5ms。
-// 2. 严格隐私红线：同桌老友仅统计同场次数与陪伴时长，绝不计算或展示他人盈亏、胜负关系。
-// 3. 客观、理性、善意：深挖 12 个月轨迹、前后半程演化、当场头名(MVP)、逆风翻盘、单手续航时长、最晚散场记忆与结构归因。
-// 4. 分级退隐生命周期：12.25~次年1.15 为岁末迎新窗口（1.1~1.15 自动指向刚结束的上一年）；一年最多温和邀约 1 次，阅后首页退隐，战绩页永久归档可查。
+// 融合「全员年度年鉴 & 强度分析」核心高价值维度：
+// 1. 年度首尾时光胶囊（初局与收官局名称、跨越日夜数、累计总手数）
+// 2. 牌局强度指数（常态基准 50：人均手数 35% + 盈亏标准差 35% + 补码速率 20% + 首尾极差 10%）、登场均强度与亲历巅峰战
+// 3. 个人 1—9 号黄金座次实测谱（各号位胜率、夺冠数与个人天选宝座）
+// 4. 桌边硬核单项印记（一手取胜、夺魁效率、现役/最长连胜、跨凌晨场次、补码逆风翻盘、单手续航、精准平局、主理组局）
+// 5. 水上收官 / 水下蓄力温润水位定调与三维度理性复盘（含高低烈度大局适应力对比）
 
 const { WORDS } = require('./dailyWord.js')
 const { gameScore } = require('./stats.js')
 
 const GENERIC_NICKNAMES = new Set(['玩家', '庄家', '微信用户', '未设置昵称', '我'])
 const WEEKDAY_NAMES = ['周日', '周一', '周二', '周三', '周四', '周五', '周六']
-
 const WORD_BY_CHAR = Object.fromEntries(WORDS.map(item => [item.word, item]))
+
+// 与《游戏战绩与强度分析》严格一致的四因子常态基准中位数（无量纲买入份数比，跨盲注级别通用，常态 = 50）
+const INTENSITY_BASELINES = [6.0, 4.161672, 0.85141, 8.432]
 
 function _wxStorage() {
   return typeof wx !== 'undefined' && wx && typeof wx.getStorageSync === 'function' ? wx : null
@@ -79,8 +82,7 @@ function getAnnualWindowState(now = new Date()) {
 function _gameTimestamp(game) {
   const raw = game && (game.endedAt || game.startedAt)
   if (!raw) return NaN
-  const d = new Date(raw)
-  return d.getTime()
+  return new Date(raw).getTime()
 }
 
 function _gameLocalYear(game) {
@@ -181,6 +183,18 @@ function _formatMonthDay(ts) {
   return `${d.getMonth() + 1}月${d.getDate()}日`
 }
 
+function _formatDotDate(ts) {
+  const d = new Date(ts)
+  return `${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`
+}
+
+function _cleanGameTitle(name) {
+  const raw = String(name || '朋友局记录').trim()
+  // 去掉末尾常见的“（12-26）”重复日期括号让叙事行更精炼
+  const stripped = raw.replace(/[（(]\d{1,2}-\d{1,2}[)）]$/, '').trim()
+  return stripped || raw
+}
+
 function _formatDurationText(ms) {
   if (!Number.isFinite(ms) || ms <= 0) return ''
   const totalMin = Math.round(ms / 60000)
@@ -214,6 +228,68 @@ function _isMeaningfulName(name) {
   return !!s && !GENERIC_NICKNAMES.has(s)
 }
 
+function _quantileLinear(sortedArr, q) {
+  if (!sortedArr.length) return 0
+  if (sortedArr.length === 1) return sortedArr[0]
+  const pos = (sortedArr.length - 1) * q
+  const lo = Math.floor(pos)
+  const hi = Math.ceil(pos)
+  return sortedArr[lo] + (pos - lo) * (sortedArr[hi] - sortedArr[lo])
+}
+
+// 计算单场对局强度指数（常态基准 = 50）
+function computeGameIntensity(game, activePlayers, durMs) {
+  const n = activePlayers.length
+  if (n < 2) return null
+  const rawBuyIn = Number(game.buyIn)
+  const inferredBuyIn =
+    rawBuyIn > 0
+      ? rawBuyIn
+      : (() => {
+        const sample = activePlayers.find(p => Number(p.totalBuyIn) > 0 && Number(p.buyInCount) > 0)
+        return sample ? Number(sample.totalBuyIn) / Number(sample.buyInCount) : 500
+      })()
+  const buyIn = Math.max(1, inferredBuyIn)
+  const totalHandsOnTable = activePlayers.reduce(
+    (s, p) => s + Math.max(1, Number(p.buyInCount) || 1),
+    0
+  )
+  const rawPot = Number(game.totalPot)
+  const pot = rawPot > 0 ? rawPot : totalHandsOnTable * buyIn
+
+  const profits = activePlayers.map(p => Number(p.finalProfit ?? p.profit) || 0)
+  if (!profits.some(v => v !== 0) && totalHandsOnTable <= n) return 28
+
+  const mean = profits.reduce((s, v) => s + v, 0) / n
+  const variance = profits.reduce((s, v) => s + (v - mean) * (v - mean), 0) / n
+  const sd = Math.sqrt(variance) / buyIn
+
+  const avgHands = pot / buyIn / n
+  const durHours = durMs > 0 ? Math.max(0.5, durMs / 3600000) : 4.0
+  const rebuyPace = Math.max(0, avgHands - 1.0) / durHours
+
+  const sortedProfits = profits.slice().sort((a, b) => a - b)
+  const qSpread = (_quantileLinear(sortedProfits, 0.9) - _quantileLinear(sortedProfits, 0.1)) / buyIn
+
+  const [b0, b1, b2, b3] = INTENSITY_BASELINES
+  const rawScore =
+    50.0 *
+    (0.35 * (avgHands / b0) +
+      0.35 * (sd / b1) +
+      0.20 * (rebuyPace / b2) +
+      0.10 * (qSpread / b3))
+  return Math.max(15, Math.min(260, Math.round(rawScore)))
+}
+
+function getIntensityTier(score) {
+  if (!Number.isFinite(score) || score <= 0) return '常态'
+  if (score < 35) return '平稳'
+  if (score <= 54) return '常态'
+  if (score <= 79) return '激烈'
+  if (score <= 99) return '高强度'
+  return '巅峰烈度'
+}
+
 function _pickAnnualWord(ctx) {
   const {
     year,
@@ -225,7 +301,8 @@ function _pickAnnualWord(ctx) {
     deepGames,
     avgHands,
     avgHours,
-    deepRecoverRate
+    deepRecoverRate,
+    comebackWins
   } = ctx
 
   let archetype = 'steady'
@@ -264,16 +341,16 @@ function _pickAnnualWord(ctx) {
     personaSub = '高频赴约，牌桌因你更显从容'
     pool = ['和', '畅', '融', '舒', '诚', '顺']
     reason = '良友同席、高频相聚，在轻松和悦的切磋里收获了稳健一季。'
-  } else if (deepGames >= 2 && deepRecoverRate >= 45) {
+  } else if (comebackWins >= 3 || (deepGames >= 2 && deepRecoverRate >= 45)) {
     archetype = 'resilient'
     personaTitle = '逆风执炬'
     personaSub = '被动不乱阵脚，善于后程翻盘'
     pool = ['韧', '明', '活', '破', '觉', '锐']
-    reason = '多次在被动局面下稳住心神打回节奏，逆风里更见韧劲。'
+    reason = '多次在补码被动局面下稳住心神打回水上，逆风里更见硬朗韧劲。'
   } else {
     archetype = 'poised'
     personaTitle = '暮松守志'
-    personaSub = '风浪里看清边界，蓄力下一程'
+    personaSub = '风浪里看清边界，水下蓄力待新局'
     pool = ['定', '守', '待', '敛', '悟', '谦', '简', '忍']
     reason = '顺境易谈从容，波动方验本心。看清回撤边界、守住章法，新岁自有转机。'
   }
@@ -303,31 +380,42 @@ function buildAnnualReport(games, openid, options = {}) {
     if (_gameLocalYear(g) !== year) return
     const score = gameScore(g, openid)
     if (score === null) return
-    const ts = _gameTimestamp(g)
+    const startTs = g.startedAt ? new Date(g.startedAt).getTime() : NaN
     const endedTs = g.endedAt ? new Date(g.endedAt).getTime() : NaN
+    const ts = Number.isFinite(endedTs) ? endedTs : Number.isFinite(startTs) ? startTs : 0
     const activePlayers = (g.players || []).filter(p => p && !p.eliminatedAt)
     const me = activePlayers.find(p => p.openid === openid)
     const hands = Math.max(1, Number(me?.buyInCount) || 1)
+    const seat = Number(me?.seat) >= 1 && Number(me?.seat) <= 9 ? Number(me.seat) : 0
     const meRawProfit = Number(me?.finalProfit ?? me?.profit) || 0
     const maxRawProfit = activePlayers.length
       ? Math.max(...activePlayers.map(p => Number(p.finalProfit ?? p.profit) || 0))
       : 0
     const isMvp = activePlayers.length >= 2 && maxRawProfit > 0 && meRawProfit === maxRawProfit
     const isHost = Boolean(g.hostOpenid && g.hostOpenid === openid)
+    const tableHands = activePlayers.reduce((s, p) => s + Math.max(1, Number(p.buyInCount) || 1), 0)
 
     let durMs = 0
-    if (g.startedAt && g.endedAt) {
-      const diff = new Date(g.endedAt) - new Date(g.startedAt)
-      if (Number.isFinite(diff) && diff > 0 && diff < 48 * 3600000) durMs = diff
+    if (Number.isFinite(startTs) && Number.isFinite(endedTs)) {
+      const diff = endedTs - startTs
+      if (diff > 0 && diff < 48 * 3600000) durMs = diff
     }
+
+    const intensity = computeGameIntensity(g, activePlayers, durMs)
+
     yearRecords.push({
       _id: g._id,
       name: g.name || '朋友局记录',
-      ts: Number.isFinite(ts) ? ts : 0,
+      cleanName: _cleanGameTitle(g.name),
+      ts,
+      startTs: Number.isFinite(startTs) ? startTs : ts,
       endedTs: Number.isFinite(endedTs) ? endedTs : 0,
       score,
       hands,
+      tableHands,
+      seat,
       durMs,
+      intensity,
       isMvp,
       isHost,
       playerCount: activePlayers.length,
@@ -349,7 +437,8 @@ function buildAnnualReport(games, openid, options = {}) {
       deepGames: 0,
       avgHands: 1,
       avgHours: 0,
-      deepRecoverRate: 0
+      deepRecoverRate: 0,
+      comebackWins: 0
     })
     return {
       year,
@@ -361,26 +450,54 @@ function buildAnnualReport(games, openid, options = {}) {
     }
   }
 
-  // === 1. 同桌时光与 12 个月轨迹统计 ===
+  // === 1. 首尾时光胶囊、深夜与牌桌强度轨迹 ===
+  const firstRec = yearRecords[0]
+  const lastRec = yearRecords[yearRecords.length - 1]
+  const spanDays =
+    totalGames > 1 && firstRec.startTs > 0 && lastRec.ts >= firstRec.startTs
+      ? Math.max(1, Math.round((lastRec.ts - firstRec.startTs) / (24 * 3600000)) + 1)
+      : 1
+  const journeyCapsule =
+    totalGames > 1 && firstRec.startTs > 0 && lastRec.ts > 0
+      ? `${_formatDotDate(firstRec.startTs)}「${firstRec.cleanName}」至 ${_formatDotDate(lastRec.ts)}「${lastRec.cleanName}」 · 跨越 ${spanDays} 个日夜`
+      : firstRec.ts > 0
+        ? `${_formatDotDate(firstRec.ts)}「${firstRec.cleanName}」 · 年度首席存档`
+        : ''
+
   let totalDurationMs = 0
   let longestRecord = null
   let latestNightRecord = null
   let latestNightScore = -1
+  let afterMidnightCount = 0
   let totalHands = 0
   let totalSeats = 0
   let mvpCount = 0
   let hostCount = 0
   let comebackWins = 0
+  let oneBulletWins = 0
+  let oneBulletMvps = 0
+  let intensitySum = 0
+  let intensityCount = 0
+  let peakIntensityRec = null
 
   const monthBuckets = Array.from({ length: 12 }, (_, i) => ({
     month: i + 1,
     games: 0,
     wins: 0,
-    netScore: 0
+    netScore: 0,
+    intensitySum: 0,
+    intensityCount: 0
   }))
   const weekdayCounts = [0, 0, 0, 0, 0, 0, 0]
   const companionMap = new Map()
   const uniquePeerIds = new Set()
+  const seatStats = Array.from({ length: 9 }, (_, idx) => ({
+    seat: idx + 1,
+    games: 0,
+    wins: 0,
+    mvps: 0,
+    netScore: 0
+  }))
 
   yearRecords.forEach(rec => {
     totalDurationMs += rec.durMs
@@ -389,14 +506,34 @@ function buildAnnualReport(games, openid, options = {}) {
     if (rec.isMvp) mvpCount++
     if (rec.isHost) hostCount++
     if (rec.hands >= 2 && rec.score > 0) comebackWins++
+    if (rec.hands === 1 && rec.score > 0) {
+      oneBulletWins++
+      if (rec.isMvp) oneBulletMvps++
+    }
+
+    if (Number.isFinite(rec.intensity)) {
+      intensitySum += rec.intensity
+      intensityCount++
+      if (!peakIntensityRec || rec.intensity > peakIntensityRec.intensity) {
+        peakIntensityRec = rec
+      }
+    }
+
+    if (rec.seat >= 1 && rec.seat <= 9) {
+      const sb = seatStats[rec.seat - 1]
+      sb.games++
+      sb.netScore += rec.score
+      if (rec.score > 0) sb.wins++
+      if (rec.isMvp) sb.mvps++
+    }
 
     if (!longestRecord || rec.durMs > longestRecord.durMs) longestRecord = rec
 
     if (rec.endedTs > 0) {
       const ed = new Date(rec.endedTs)
       const h = ed.getHours()
+      if (h >= 0 && h < 7) afterMidnightCount++
       const nightMin = (h < 7 ? h + 24 : h) * 60 + ed.getMinutes()
-      // 21:00 至次日 06:59 视为夜场散场记忆
       if (nightMin >= 21 * 60 && nightMin > latestNightScore) {
         latestNightScore = nightMin
         latestNightRecord = rec
@@ -409,6 +546,10 @@ function buildAnnualReport(games, openid, options = {}) {
       monthBuckets[mIdx].games++
       monthBuckets[mIdx].netScore += rec.score
       if (rec.score > 0) monthBuckets[mIdx].wins++
+      if (Number.isFinite(rec.intensity)) {
+        monthBuckets[mIdx].intensitySum += rec.intensity
+        monthBuckets[mIdx].intensityCount++
+      }
       weekdayCounts[d.getDay()]++
     }
 
@@ -425,7 +566,10 @@ function buildAnnualReport(games, openid, options = {}) {
     })
   })
 
-  // 12 个月微缩柱图与年度轨迹提炼
+  const avgIntensity =
+    intensityCount > 0 ? Math.round((intensitySum / intensityCount) * 10) / 10 : 50
+  const intensityTier = getIntensityTier(avgIntensity)
+
   const maxMonthGames = Math.max(1, ...monthBuckets.map(m => m.games))
   const activeMonths = monthBuckets.filter(m => m.games > 0).length
   const peakMonth = monthBuckets.slice().sort((a, b) => b.games - a.games || b.wins - a.wins)[0]
@@ -433,6 +577,7 @@ function buildAnnualReport(games, openid, options = {}) {
   const monthlyBars = monthBuckets.map(m => ({
     month: m.month,
     games: m.games,
+    avgIntensity: m.intensityCount > 0 ? Math.round(m.intensitySum / m.intensityCount) : 0,
     isPeak: m.month === peakMonthNo && m.games > 0,
     heightPct: m.games === 0 ? 10 : Math.max(24, Math.round((m.games / maxMonthGames) * 100)),
     tone: m.games === 0 ? 'empty' : m.netScore >= 0 ? 'pos' : 'neg'
@@ -440,8 +585,8 @@ function buildAnnualReport(games, openid, options = {}) {
 
   const peakMonthText =
     peakMonth && peakMonth.games >= 2
-      ? `${peakMonth.month}月最密集（${peakMonth.games} 场）`
-      : `全年跨越 ${activeMonths || 1} 个月份`
+      ? `${peakMonth.month}月最密集（${peakMonth.games}场）`
+      : `跨越 ${activeMonths || 1} 个月份`
 
   let evolutionText = ''
   if (totalGames >= 6) {
@@ -450,24 +595,39 @@ function buildAnnualReport(games, openid, options = {}) {
     const secondHalf = yearRecords.slice(mid)
     const firstWr = Math.round((firstHalf.filter(r => r.score > 0).length * 100) / firstHalf.length)
     const secondWr = Math.round((secondHalf.filter(r => r.score > 0).length * 100) / secondHalf.length)
+    const firstInt = Math.round(
+      firstHalf.reduce((s, r) => s + (r.intensity || 50), 0) / firstHalf.length
+    )
+    const secondInt = Math.round(
+      secondHalf.reduce((s, r) => s + (r.intensity || 50), 0) / secondHalf.length
+    )
     if (secondWr - firstWr >= 12) {
-      evolutionText = `下半程胜率升至 ${secondWr}%（较上半程 +${secondWr - firstWr}%），渐入佳境`
-    } else if (firstWr - secondWr >= 12) {
-      evolutionText = `上半程胜率 ${firstWr}% 开局亮眼，下半程转入蓄力期`
+      evolutionText = `下半程胜率升至 ${secondWr}%（+${secondWr - firstWr}%），对局均强度 ${firstInt} → ${secondInt}`
+    } else if (secondInt - firstInt >= 12) {
+      evolutionText = `牌桌温度从上半程 ${firstInt} 升至下半程 ${secondInt}，烈度明显升级`
     } else {
-      evolutionText = `上下半程胜率稳定（${firstWr}% → ${secondWr}%），发挥匀称`
+      evolutionText = `上下半程胜率稳定（${firstWr}% → ${secondWr}%），登场均强度 ${avgIntensity}`
     }
   } else {
-    evolutionText = `共在 ${activeMonths || 1} 个月份留下牌桌足迹`
+    evolutionText = `登场对局均强度 ${avgIntensity}（常态基准 50 · ${intensityTier}档）`
   }
+
+  const peakBattleText =
+    peakIntensityRec && peakIntensityRec.intensity >= 55
+      ? `亲历最烈巅峰战：${_formatDotDate(peakIntensityRec.ts)}「${peakIntensityRec.cleanName}」（强度 ${peakIntensityRec.intensity} · 全桌 ${peakIntensityRec.tableHands} 手${peakIntensityRec.isMvp ? ' · ★ 巅峰夺魁' : peakIntensityRec.score > 0 ? ' · 水上胜出' : ''}）`
+      : ''
 
   const timeline = {
     monthlyBars,
     activeMonths,
+    avgIntensity,
+    intensityTier,
     peakMonthText,
-    evolutionText
+    evolutionText,
+    peakBattleText
   }
 
+  // === 2. 同席知己与 1—9 号黄金座次谱 ===
   const topCompanions = [...companionMap.values()]
     .filter(c => _isMeaningfulName(c.nickname))
     .sort((a, b) => b.games - a.games || b.durMs - a.durMs || a.openid.localeCompare(b.openid))
@@ -488,29 +648,29 @@ function buildAnnualReport(games, openid, options = {}) {
       ? `${WEEKDAY_NAMES[bestWeekdayIdx]}最多（${weekdayCounts[bestWeekdayIdx]} 场）`
       : '--'
 
-  // 单手平均续航时长（总同桌时长 / 总手数）：极其善意且客观的桌面生存力指标
+  const hoursPerHandNum =
+    totalDurationMs >= 1800000 && totalHands > 0
+      ? Math.round((totalDurationMs / 3600000 / totalHands) * 100) / 100
+      : 0
   const hoursPerHandText =
-    totalDurationMs >= 3600000 && totalHands > 0
-      ? `${(totalDurationMs / 3600000 / totalHands).toFixed(1)} 小时/手`
-      : `${(totalHands / totalGames).toFixed(1)} 手/场`
-
-  const latestNightText = latestNightRecord
-    ? `${_formatLateClock(latestNightRecord.endedTs)}（${_formatMonthDay(latestNightRecord.endedTs)}）`
-    : hostCount > 0
-      ? `作为房主发起 ${hostCount} 场`
-      : `场均 ${Math.round((totalSeats / totalGames) * 10) / 10} 人同席`
+    hoursPerHandNum > 0
+      ? `${hoursPerHandNum.toFixed(2)}h/手`
+      : `${(totalHands / totalGames).toFixed(1)}手/场`
 
   const nightHook = latestNightRecord
     ? {
       lead: `还记得 ${_formatMonthDay(latestNightRecord.endedTs)} 那一晚吗？散场已是`,
       hero: _formatLateClock(latestNightRecord.endedTs),
-      sub: `那是今年收官最晚的一局（${latestNightRecord.name}）`
+      sub:
+          afterMidnightCount >= 2
+            ? `全年共有 ${afterMidnightCount} 场奋战跨过零点 · 最晚一战「${latestNightRecord.cleanName}」`
+            : `那是今年收官最晚的一局（「${latestNightRecord.cleanName}」）`
     }
     : longestRecord && longestRecord.durMs >= 30 * 60000
       ? {
         lead: `今年最投入的一次并肩，留在 ${_formatMonthDay(longestRecord.ts)}`,
         hero: _formatDurationText(longestRecord.durMs),
-        sub: `${longestRecord.playerCount} 人同席切磋（${longestRecord.name}）`
+        sub: `${longestRecord.playerCount} 人同席切磋（「${longestRecord.cleanName}」）`
       }
       : {
         lead: '这一年，大家最默契的开局日是',
@@ -518,11 +678,48 @@ function buildAnnualReport(games, openid, options = {}) {
         sub: `全年共有 ${weekdayCounts[bestWeekdayIdx]} 场选在这一天相聚`
       }
 
+  // 1—9 号座位谱与个人天选宝座
+  const totalSeatedGames = seatStats.reduce((s, x) => s + x.games, 0)
+  const minSeatSample = totalSeatedGames >= 9 ? 2 : 1
+  const candidateBestSeats = seatStats
+    .filter(s => s.games >= minSeatSample)
+    .map(s => ({
+      ...s,
+      winRate: Math.round((s.wins * 100) / s.games)
+    }))
+    .sort(
+      (a, b) =>
+        b.winRate - a.winRate ||
+        b.mvps - a.mvps ||
+        b.netScore - a.netScore ||
+        b.games - a.games
+    )
+  const bestSeatObj = candidateBestSeats[0] || null
+  const seatSpectrum =
+    totalSeatedGames >= 3 && bestSeatObj
+      ? {
+        hasData: true,
+        bestSeat: bestSeatObj.seat,
+        bestCaption: `${bestSeatObj.seat}号位天选宝座（${bestSeatObj.games}战${bestSeatObj.wins}胜 · 胜率 ${bestSeatObj.winRate}%${bestSeatObj.mvps > 0 ? ` · ${bestSeatObj.mvps}冠` : ''}）`,
+        list: seatStats.map(s => ({
+          seat: s.seat,
+          games: s.games,
+          mvps: s.mvps,
+          winRateText: s.games > 0 ? `${Math.round((s.wins * 100) / s.games)}%` : '—',
+          isBest: s.seat === bestSeatObj.seat
+        }))
+      }
+      : { hasData: false, bestSeat: 0, bestCaption: '', list: [] }
+
   const companionship = {
     totalGames,
+    totalHands,
+    spanDays,
+    journeyCapsule,
     totalHoursNum: _formatHoursNumber(totalDurationMs),
     hasDuration: totalDurationMs > 0,
     activeMonths,
+    afterMidnightCount,
     uniqueFriendsCount: uniquePeerIds.size,
     hostCount,
     avgPlayers: Math.round((totalSeats / totalGames) * 10) / 10,
@@ -531,22 +728,21 @@ function buildAnnualReport(games, openid, options = {}) {
     favoriteDayText,
     hoursPerHandText,
     nightHook,
-    latestNightLabel: latestNightRecord ? '最晚收官' : hostCount > 0 ? '东道主印记' : '常规桌型',
-    latestNightText,
     longestGame:
       longestRecord && longestRecord.durMs >= 30 * 60000
         ? {
-          name: longestRecord.name,
+          name: longestRecord.cleanName,
           dateStr: longestRecord.ts ? _formatMonthDay(longestRecord.ts) : '',
           durationText: _formatDurationText(longestRecord.durMs),
           playerCount: longestRecord.playerCount
         }
         : null,
+    seatSpectrum,
     topCompanion: topCompanions[0] || null,
     topCompanions
   }
 
-  // === 2. 年度高光与实力画像 ===
+  // === 3. 牌风画像、单项高光勋章与代表局 ===
   let totalProfit = 0
   let wins = 0
   let losses = 0
@@ -583,6 +779,13 @@ function buildAnnualReport(games, openid, options = {}) {
       steadiestRecord = rec
     }
   })
+
+  // 现役收官连胜（从最后一场往前倒推连续正分场次）
+  let activeWinStreak = 0
+  for (let i = yearRecords.length - 1; i >= 0; i--) {
+    if (yearRecords[i].score > 0) activeWinStreak++
+    else break
+  }
 
   const winRate = Math.round((wins * 1000) / totalGames) / 10
   const avgWin = wins > 0 ? Math.round(winSum / wins) : 0
@@ -650,14 +853,15 @@ function buildAnnualReport(games, openid, options = {}) {
   const highlightGame = bestWinRecord
     ? {
       kind: '年度代表局',
-      name: bestWinRecord.name,
+      name: bestWinRecord.cleanName,
       dateStr: bestWinRecord.ts ? _formatMonthDay(bestWinRecord.ts) : '',
       valueText: _formatSigned(bestWinRecord.score),
-      maskedValueText: `${bestWinRecord.playerCount}人局高光`,
+      maskedValueText: bestWinRecord.isMvp ? '当场头名夺魁' : `${bestWinRecord.playerCount}人局高光`,
       metaText: [
-        bestWinRecord.ts ? _formatMonthDay(bestWinRecord.ts) : '',
+        bestWinRecord.ts ? _formatDotDate(bestWinRecord.ts) : '',
         `${bestWinRecord.playerCount} 人`,
-        bestWinRecord.durMs ? _formatDurationText(bestWinRecord.durMs) : ''
+        bestWinRecord.durMs ? _formatDurationText(bestWinRecord.durMs) : '',
+        Number.isFinite(bestWinRecord.intensity) ? `强度 ${bestWinRecord.intensity}` : ''
       ]
         .filter(Boolean)
         .join(' · ')
@@ -665,7 +869,7 @@ function buildAnnualReport(games, openid, options = {}) {
     : steadiestRecord
       ? {
         kind: '年度稳守局',
-        name: steadiestRecord.name,
+        name: steadiestRecord.cleanName,
         dateStr: steadiestRecord.ts ? _formatMonthDay(steadiestRecord.ts) : '',
         valueText: _formatSigned(steadiestRecord.score),
         maskedValueText: '克制稳守',
@@ -673,12 +877,63 @@ function buildAnnualReport(games, openid, options = {}) {
       }
       : null
 
-  const featParts = []
-  if (mvpCount > 0) featParts.push(`${mvpCount} 次全场头名`)
-  if (comebackWins > 0) featParts.push(`${comebackWins} 次补码逆转`)
-  else if (maxWinStreak >= 2) featParts.push(`最长 ${maxWinStreak} 连胜`)
-  if (hostCount >= 2 && featParts.length < 2) featParts.push(`发起组局 ${hostCount} 场`)
-  if (!featParts.length) featParts.push(`${lowHandRate}% 场次 2 手内完赛`)
+  // 提炼参考《全员年度年鉴》风格的个人桌边荣誉勋章（客观真实，按亮点优先级取前 3~4 项）
+  const personalBadges = []
+  if (activeWinStreak >= 3) {
+    personalBadges.push(`现役 ${activeWinStreak} 连胜收官未断`)
+  } else if (maxWinStreak >= 3) {
+    personalBadges.push(`最长 ${maxWinStreak} 连胜`)
+  }
+  if (oneBulletWins >= 2) {
+    personalBadges.push(
+      oneBulletMvps >= 1
+        ? `${oneBulletWins} 次一手取胜（${oneBulletMvps} 次一手夺冠）`
+        : `${oneBulletWins} 次仅靠 1 手取胜`
+    )
+  } else if (oneBulletWins === 1 && oneBulletMvps === 1) {
+    personalBadges.push('1 次仅靠 1 手初始买入夺冠')
+  }
+  if (mvpCount >= 2) {
+    const perMvp = (totalGames / mvpCount).toFixed(1)
+    const mvpPct = Math.round((mvpCount * 100) / totalGames)
+    personalBadges.push(
+      mvpPct >= 25 ? `夺魁率 ${mvpPct}%（每 ${perMvp} 场 1 冠）` : `全年 ${mvpCount} 次斩获头名`
+    )
+  }
+  if (comebackWins >= 2) {
+    personalBadges.push(`${comebackWins} 次补码逆风翻盘`)
+  }
+  if (hostCount >= 3) {
+    personalBadges.push(`组局主理 ${hostCount} 场`)
+  }
+  if (afterMidnightCount >= 5) {
+    personalBadges.push(`${afterMidnightCount} 场跨凌晨收官`)
+  }
+  if (evens >= 2) {
+    personalBadges.push(`${evens} 次一分不差平局`)
+  }
+  if (avgIntensity >= 75 && totalGames >= 3) {
+    personalBadges.push(`登场均强度 ${avgIntensity}（出场即硬仗）`)
+  }
+  if (hoursPerHandNum >= 1.2 && personalBadges.length < 4) {
+    personalBadges.push(`单手续航 ${hoursPerHandNum.toFixed(2)}h`)
+  }
+  if (!personalBadges.length) {
+    if (maxWinStreak >= 2) personalBadges.push(`最长 ${maxWinStreak} 连胜`)
+    personalBadges.push(`${lowHandRate}% 场次 2 手内轻装完赛`)
+  }
+
+  const topBadges = personalBadges.slice(0, 4)
+  // 终章藏书签上的一句话个人桌边印记（参考全员总榜“年度桌边印记”列）
+  const signatureParts = topBadges.slice(0, 2)
+  if (seatSpectrum.hasData && signatureParts.length < 3) {
+    signatureParts.push(`天选 ${seatSpectrum.bestSeat} 号位`)
+  }
+  const signatureImprint = signatureParts.join(' · ')
+
+  const waterState = totalProfit > 0 ? 'up' : totalProfit === 0 ? 'even' : 'down'
+  const maskedStateStr =
+    totalProfit > 0 ? '水上收官' : totalProfit === 0 ? '持平收官' : '水下蓄力'
 
   const highlights = {
     totalGames,
@@ -687,28 +942,34 @@ function buildAnnualReport(games, openid, options = {}) {
     evens,
     winRate,
     mvpCount,
+    oneBulletWins,
     comebackWins,
     maxWinStreak,
+    activeWinStreak,
     avgHandsNum,
     lowHandRate,
     totalProfit,
     totalProfitStr: _formatSigned(totalProfit),
-    maskedStateStr: totalProfit > 0 ? '水上收官' : totalProfit === 0 ? '持平收官' : '平实历练',
+    waterState,
+    waterBadgeText: totalProfit > 0 ? '水上' : totalProfit === 0 ? '持平' : '水下蓄力',
+    maskedStateStr,
     highlightGame,
     comfortZone,
-    featLine: featParts.join(' · '),
-    rhythmBadge: featParts[0]
+    personalBadges: topBadges,
+    signatureImprint,
+    featLine: topBadges.slice(0, 2).join(' · '),
+    rhythmBadge: topBadges[0]
   }
 
-  // === 3. 理性复盘镜 ===
+  // === 4. 理性复盘镜（融合高低烈度对局适应力对比） ===
   const mirror = []
   const isLite = totalGames < 3
 
   if (isLite) {
     mirror.push({
       tag: '样本',
-      text: `本年度共记录 ${totalGames} 场，样本尚在起步阶段。随着场次累积，这里会自动拆解你的盈亏比、手数止损边界与最适配桌型。`,
-      maskedText: `本年度共记录 ${totalGames} 场，样本尚在起步阶段。随着场次累积，这里会自动拆解你的盈亏比、手数止损边界与最适配桌型。`
+      text: `本年度共记录 ${totalGames} 场，样本尚在起步阶段。随着场次累积，这里会自动拆解你的盈亏比、手数边界与不同强度牌局的适应力。`,
+      maskedText: `本年度共记录 ${totalGames} 场，样本尚在起步阶段。随着场次累积，这里会自动拆解你的盈亏比、手数边界与不同强度牌局的适应力。`
     })
   } else {
     if (totalProfit > 0) {
@@ -746,18 +1007,18 @@ function buildAnnualReport(games, openid, options = {}) {
           text: `全年 ${topLossShare}% 的负分集中在波动最大的 ${topLossCount} 场局；其余 ${totalGames - topLossCount} 场合计 ${_formatSigned(restNet)}，常规状态下的基本盘其实很稳。`,
           maskedText: `全年 ${topLossShare}% 的回撤集中在波动最大的 ${topLossCount} 场局，其余 ${totalGames - topLossCount} 场整体处在水上或持平——常规基本盘其实很稳。`
         })
-      } else if (winRate >= 48 && avgLoss > avgWin) {
+      } else if (winRate >= 50 && avgLoss > avgWin) {
         mirror.push({
           tag: '结构',
-          text: `全年胜率达 ${winRate}%（赢场并不吃亏），总分回撤主要因负分场均（-${avgLoss}）高于正分场均（+${avgWin}），收窄单场大额回撤即可扭转曲线。`,
-          maskedText: `全年胜率达 ${winRate}%（赢场并不吃亏），回撤主要因单场负向波动幅度大于正向场均（盈亏比 ${payoffRatio.toFixed(2)}x），收窄深水回撤即可扭转曲线。`
+          text: `全年胜率高达 ${winRate}%（赢场多于输场），水下蓄力主要源于负分场均（-${avgLoss}）高于正分场均（+${avgWin}），收窄少数深水大回撤即可立竿见影扭转净值。`,
+          maskedText: `全年胜率高达 ${winRate}%（赢场多于输场），回撤主要因单场负向波动幅度大于正向场均（盈亏比 ${payoffRatio.toFixed(2)}x），收窄深水回撤即可扭转曲线。`
         })
       } else {
         const ratioPart = avgWin > 0 && avgLoss > 0 ? `（盈亏比 ${payoffRatio.toFixed(2)}x）` : ''
         mirror.push({
           tag: '结构',
-          text: `全年正分场均 +${avgWin}、负分场均 -${avgLoss}${ratioPart}。短期净值起伏属正常样本波动，聚焦减少高回撤场景比纠结总分更有效。`,
-          maskedText: `全年胜率 ${winRate}%${ratioPart}。短期净值起伏属正常样本波动，聚焦减少高回撤场景比纠结结果更有效。`
+          text: `全年正分场均 +${avgWin}、负分场均 -${avgLoss}${ratioPart}。短期净值起伏属正常样本方差，聚焦减少高回撤场景比纠结总分更有效。`,
+          maskedText: `全年胜率 ${winRate}%${ratioPart}。短期净值起伏属正常样本方差，聚焦减少高回撤场景比纠结结果更有效。`
         })
       }
     }
@@ -785,22 +1046,32 @@ function buildAnnualReport(games, openid, options = {}) {
     } else if (deepLossShare >= 50 && lowHandRecords.length >= 2) {
       mirror.push({
         tag: '定力',
-        text: `你在 1~2 手常规局（${lowHandRecords.length} 场）不败率达 ${lowRecoverRate}%；而 ${deepHandRecords.length} 场 3+ 手深水局占了全年负分总量的 ${deepLossShare}%。守住单场 2 手边界是新一年最清晰的抓手。`,
-        maskedText: `你在 1~2 手常规局（${lowHandRecords.length} 场）不败率达 ${lowRecoverRate}%；而 ${deepHandRecords.length} 场 3+ 手深水局占了全年回撤总量的 ${deepLossShare}%。守住单场 2 手边界是新一年最清晰的抓手。`
+        text: `你在 1~2 手常规局（${lowHandRecords.length} 场）不败率达 ${lowRecoverRate}%；而 ${deepHandRecords.length} 场 3+ 手深水局占了全年负分总量的 ${deepLossShare}%。守住单场手数边界是新一年最清晰的抓手。`,
+        maskedText: `你在 1~2 手常规局（${lowHandRecords.length} 场）不败率达 ${lowRecoverRate}%；而 ${deepHandRecords.length} 场 3+ 手深水局占了全年回撤总量的 ${deepLossShare}%。守住单场手数边界是新一年最清晰的抓手。`
       })
     } else if (deepHandRecords.length >= 2 && deepRecoverRate >= 50) {
       mirror.push({
         tag: '定力',
-        text: `在 ${deepHandRecords.length} 场 3 手以上的被动局里，你有 ${deepRecoverRate}% 最终打回水上或持平，逆风局的心态稳定性亮眼。`,
-        maskedText: `在 ${deepHandRecords.length} 场 3 手以上的被动局里，你有 ${deepRecoverRate}% 最终打回水上或持平，逆风局的心态稳定性亮眼。`
+        text: `在 ${deepHandRecords.length} 场 3 手以上的深水局里，你有 ${deepRecoverRate}% 最终打回水上或持平，落后局面的韧性与心态调整亮眼。`,
+        maskedText: `在 ${deepHandRecords.length} 场 3 手以上的深水局里，你有 ${deepRecoverRate}% 最终打回水上或持平，落后局面的韧性与心态调整亮眼。`
       })
     } else {
       mirror.push({
         tag: '定力',
-        text: `全年场均投入 ${avgHands.toFixed(1)} 手，其中 1~2 手局（${lowHandRecords.length} 场）不败率 ${lowRecoverRate}%，轻装节奏下发挥更稳。`,
-        maskedText: `全年场均投入 ${avgHands.toFixed(1)} 手，其中 1~2 手局（${lowHandRecords.length} 场）不败率 ${lowRecoverRate}%，轻装节奏下发挥更稳。`
+        text: `全年累计投入 ${totalHands} 手（场均 ${avgHands.toFixed(1)} 手），其中 1~2 手局不败率 ${lowRecoverRate}%，轻装节奏下发挥更稳。`,
+        maskedText: `全年累计投入 ${totalHands} 手（场均 ${avgHands.toFixed(1)} 手），其中 1~2 手局不败率 ${lowRecoverRate}%，轻装节奏下发挥更稳。`
       })
     }
+
+    // 第 3 条：优先看高低强度局（阈值 75）或超长局（4.5h）显著分化
+    const calmGames = yearRecords.filter(r => Number.isFinite(r.intensity) && r.intensity < 75)
+    const fierceGames = yearRecords.filter(r => Number.isFinite(r.intensity) && r.intensity >= 75)
+    const calmWr = calmGames.length
+      ? Math.round((calmGames.filter(r => r.score > 0).length * 100) / calmGames.length)
+      : 0
+    const fierceWr = fierceGames.length
+      ? Math.round((fierceGames.filter(r => r.score > 0).length * 100) / fierceGames.length)
+      : 0
 
     const shortGames = yearRecords.filter(r => r.durMs > 0 && r.durMs < 4.5 * 3600000)
     const longGames = yearRecords.filter(r => r.durMs >= 4.5 * 3600000)
@@ -811,37 +1082,28 @@ function buildAnnualReport(games, openid, options = {}) {
       ? Math.round((longGames.filter(r => r.score > 0).length * 100) / longGames.length)
       : 0
 
-    const midTable = yearRecords.filter(r => r.playerCount > 0 && r.playerCount <= 7)
-    const fullTable = yearRecords.filter(r => r.playerCount >= 8)
-    const midWr = midTable.length
-      ? Math.round((midTable.filter(r => r.score > 0).length * 100) / midTable.length)
-      : 0
-    const fullWr = fullTable.length
-      ? Math.round((fullTable.filter(r => r.score > 0).length * 100) / fullTable.length)
-      : 0
-
-    if (shortGames.length >= 2 && longGames.length >= 2 && shortWr - longWr >= 18) {
-      const note = `4.5 小时内场次胜率 ${shortWr}%，而超 4.5 小时持久局降至 ${longWr}%；后半程精力下降时建议主动收紧边缘起手。`
+    if (calmGames.length >= 2 && fierceGames.length >= 2 && calmWr - fierceWr >= 18) {
+      const note = `常规强度局（<75）你胜率达 ${calmWr}%，而在强度 75+ 的深水激战局降至 ${fierceWr}%；桌面大幅膨胀时更宜避开边缘高波动对抗。`
+      mirror.push({ tag: '烈度', text: note, maskedText: note })
+    } else if (calmGames.length >= 2 && fierceGames.length >= 2 && fierceWr - calmWr >= 15) {
+      const note = `强度 75+ 的高烈度硬仗你胜率达 ${fierceWr}%（高于常规局的 ${calmWr}%），大底池博弈时的抗压与价值判断是你的强项。`
+      mirror.push({ tag: '烈度', text: note, maskedText: note })
+    } else if (shortGames.length >= 2 && longGames.length >= 2 && shortWr - longWr >= 18) {
+      const note = `4.5 小时内场次胜率 ${shortWr}%，而超 4.5 小时持久局降至 ${longWr}%；后半夜精力下降时建议主动收紧起手范围。`
       mirror.push({ tag: '节律', text: note, maskedText: note })
     } else if (shortGames.length >= 2 && longGames.length >= 2 && longWr - shortWr >= 15) {
       const note = `超 4.5 小时的持久局胜率达 ${longWr}%（高于中短局的 ${shortWr}%），长线耐心与后程读牌是你的明显长板。`
       mirror.push({ tag: '节律', text: note, maskedText: note })
-    } else if (midTable.length >= 2 && fullTable.length >= 2 && Math.abs(midWr - fullWr) >= 18) {
-      const better =
-        fullWr > midWr
-          ? `8 人以上满员桌胜率 ${fullWr}%（高于 7 人内桌的 ${midWr}%），多人底池的成牌价值把握更稳。`
-          : `7 人以内桌型胜率 ${midWr}%（高于 8 人+满桌的 ${fullWr}%），满员桌前位可再收紧一档入池率。`
-      mirror.push({ tag: '桌型', text: better, maskedText: better })
     } else {
       const avgHours = totalDurationMs > 0 ? (totalDurationMs / totalGames / 3600000).toFixed(1) : null
       const note = avgHours
-        ? `全年场均同桌 ${avgHours} 小时、场均 ${companionship.avgPlayers} 人同席，在熟悉的节奏与位置纪律内发挥最为从容。`
-        : `全年场均 ${companionship.avgPlayers} 人同席，保持位置纪律与稳定出手节奏最为关键。`
+        ? `全年登场均强度 ${avgIntensity}（${intensityTier}档），场均同桌 ${avgHours} 小时，在熟悉的节奏与位置纪律内发挥最为从容。`
+        : `全年登场均强度 ${avgIntensity}（${intensityTier}档），保持位置纪律与稳定出手节奏最为关键。`
       mirror.push({ tag: '节律', text: note, maskedText: note })
     }
   }
 
-  // === 4. 岁末一字 ===
+  // === 5. 岁末一字 ===
   const deepNonLossCount = deepHandRecords.filter(r => r.score >= 0).length
   const annualWord = _pickAnnualWord({
     year,
@@ -855,7 +1117,8 @@ function buildAnnualReport(games, openid, options = {}) {
     avgHours: totalDurationMs > 0 ? totalDurationMs / totalGames / 3600000 : 0,
     deepRecoverRate: deepHandRecords.length
       ? Math.round((deepNonLossCount * 100) / deepHandRecords.length)
-      : 0
+      : 0,
+    comebackWins
   })
 
   return {
@@ -873,6 +1136,8 @@ function buildAnnualReport(games, openid, options = {}) {
 }
 
 module.exports = {
+  computeGameIntensity,
+  getIntensityTier,
   getAnnualWindowState,
   listAvailableYears,
   countGamesInYear,

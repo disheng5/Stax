@@ -31,10 +31,12 @@ function makeGame({
   end,
   myProfit,
   myHands = 1,
+  mySeat = 6,
+  buyIn = 500,
   peers = [
-    { openid: 'p_liushu', nickname: '六叔', profit: -myProfit },
-    { openid: 'p_meimei', nickname: 'L美美', profit: 500 },
-    { openid: 'p_erzuo', nickname: '王二佐', profit: -500 }
+    { openid: 'p_liushu', nickname: '六叔', profit: -myProfit, seat: 1 },
+    { openid: 'p_meimei', nickname: 'L美美', profit: 500, seat: 2 },
+    { openid: 'p_erzuo', nickname: '王二佐', profit: -500, seat: 3 }
   ],
   hiddenForOpenids = []
 }) {
@@ -42,13 +44,22 @@ function makeGame({
     _id: id,
     name,
     status: 'ended',
+    buyIn,
     startedAt: start,
     endedAt: end,
     scoreRatio: 1,
     hiddenForOpenids,
     players: [
-      { openid: ME, nickname: '我', buyInCount: myHands, finalProfit: myProfit, profit: myProfit },
-      ...peers.map(p => ({ openid: p.openid, nickname: p.nickname, buyInCount: 1, finalProfit: p.profit, profit: p.profit }))
+      { openid: ME, nickname: '我', seat: mySeat, buyInCount: myHands, totalBuyIn: myHands * buyIn, finalProfit: myProfit, profit: myProfit },
+      ...peers.map((p, i) => ({
+        openid: p.openid,
+        nickname: p.nickname,
+        seat: p.seat || i + 1,
+        buyInCount: 2,
+        totalBuyIn: 2 * buyIn,
+        finalProfit: p.profit,
+        profit: p.profit
+      }))
     ]
   }
 }
@@ -145,7 +156,7 @@ assert.strictEqual(report2026.highlights.highlightGame.valueText, '+1200', '即�
 assert.strictEqual(report2026.highlights.mvpCount, 3, '应准确统计当场最高正分头名(MVP)次数')
 assert.strictEqual(report2026.highlights.comebackWins, 1, '应统计补码(>=2手)后逆转收正的场次')
 assert.strictEqual(report2026.companionship.uniqueFriendsCount, 3, '应统计全年同席不同好友人数')
-assert(report2026.companionship.hoursPerHandText.includes('小时/手'), '应提炼单手平均桌面续航时长')
+assert(report2026.companionship.hoursPerHandText.includes('h/手'), '应提炼单手平均桌面续航时长')
 assert.strictEqual(report2026.timeline.monthlyBars.length, 12, '应生成完整 12 个月轨迹柱图数据')
 assert(report2026.timeline.monthlyBars.every(b => b.heightPct >= 10 && b.heightPct <= 100))
 assert(report2026.annualWord.personaTitle && report2026.annualWord.personaSub, '应生成四字年度牌风画像称号')
@@ -155,6 +166,14 @@ assert(
     report2026.companionship.topCompanion.games === 5,
   '应提取头号同桌老友供全屏叙事页展示'
 )
+assert(report2026.companionship.journeyCapsule.includes('跨越'), '应生成首尾场次与跨越日夜胶囊')
+assert.strictEqual(report2026.companionship.totalHands, 11, '应统计全年累计投入总手数')
+assert(Number.isFinite(report2026.timeline.avgIntensity) && report2026.timeline.avgIntensity > 0, '应按四因子模型计算登场对局均强度')
+assert.strictEqual(report2026.companionship.seatSpectrum.hasData, true, '应生成 1-9 号黄金座次实测谱')
+assert.strictEqual(report2026.companionship.seatSpectrum.bestSeat, 6, '应准确识别个人天选宝座号位')
+assert.strictEqual(report2026.highlights.oneBulletWins, 2, '应统计仅靠 1 手初始买入取胜次数')
+assert.strictEqual(report2026.highlights.maskedStateStr, '水下蓄力', '水下状态应采用温润的「水下蓄力」表述')
+assert(report2026.highlights.signatureImprint.length > 0, '终章藏书签应包含个人年度桌边印记')
 
 // 同桌老友隐私校验：仅含昵称、场次、时长，绝不暴露他人盈亏
 assert.strictEqual(report2026.companionship.topCompanions.length, 3)
