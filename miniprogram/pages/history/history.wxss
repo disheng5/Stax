@@ -22,22 +22,22 @@
   padding: 22rpx 28rpx;
   margin-bottom: 20rpx;
   border-radius: var(--radius-md);
-  background: #FDFBF6;
-  border: 1rpx solid rgba(201, 169, 97, 0.5);
-  box-shadow: var(--shadow-card);
+  background: linear-gradient(135deg, #132A44 0%, #1F4772 100%);
+  box-shadow: 0 8rpx 22rpx rgba(19, 42, 68, 0.12);
 }
-.annual-archive-bar:active { opacity: 0.78; }
+.annual-archive-bar:active { opacity: 0.85; }
 .annual-archive-left { display: flex; align-items: center; gap: 14rpx; }
 .annual-archive-tag {
-  padding: 2rpx 12rpx;
-  border-radius: 6rpx;
-  background: rgba(201, 169, 97, 0.16);
-  color: #8E6E2B;
+  padding: 3rpx 14rpx;
+  border-radius: 999rpx;
+  background: rgba(215, 181, 109, 0.2);
+  border: 1rpx solid rgba(223, 194, 130, 0.45);
+  color: #F3DBA0;
   font-size: 20rpx;
   font-weight: 600;
 }
-.annual-archive-title { font-size: 27rpx; font-weight: 600; color: #26221C; }
-.annual-archive-meta { font-size: 23rpx; color: #94732B; font-weight: 500; }
+.annual-archive-title { font-size: 27rpx; font-weight: 600; color: #FFFFFF; }
+.annual-archive-meta { font-size: 23rpx; color: #EAC980; font-weight: 500; }
 
 .chart-card { padding: 24rpx 28rpx; margin-bottom: 20rpx; }
 .dim-card { padding: 24rpx 28rpx; margin-bottom: 20rpx; }
