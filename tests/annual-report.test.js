@@ -136,12 +136,18 @@ assert.strictEqual(ordinaryDay.showHomeBanner, false)
 assert.strictEqual(ordinaryDay.showProfileEntry, false, '平日我的页自动收起年度入口')
 assert.strictEqual(ordinaryDay.showHistoryArchive, true, '平日仍可从战绩页随时翻阅历年手记')
 
-// === 3. 水下玩家理性善意归因、隐私保护与脱敏模式核验 ===
+// === 3. 水下玩家理性善意归因、高价值指标深挖、隐私保护与脱敏模式核验 ===
 const report2026 = buildAnnualReport(games, ME, { year: 2026 })
 assert.strictEqual(report2026.year, 2026)
 assert.strictEqual(report2026.totalGames, 5, '已删除记录不得计入年度手记')
 assert.strictEqual(report2026.highlights.totalProfit, -1800)
 assert.strictEqual(report2026.highlights.highlightGame.valueText, '+1200', '即使全年总分水下也能提取个人高光代表局')
+assert.strictEqual(report2026.highlights.mvpCount, 3, '应准确统计当场最高正分头名(MVP)次数')
+assert.strictEqual(report2026.highlights.comebackWins, 1, '应统计补码(>=2手)后逆转收正的场次')
+assert.strictEqual(report2026.companionship.uniqueFriendsCount, 3, '应统计全年同席不同好友人数')
+assert(report2026.companionship.hoursPerHandText.includes('小时/手'), '应提炼单手平均桌面续航时长')
+assert.strictEqual(report2026.timeline.monthlyBars.length, 12, '应生成完整 12 个月轨迹柱图数据')
+assert(report2026.timeline.monthlyBars.every(b => b.heightPct >= 10 && b.heightPct <= 100))
 
 // 同桌老友隐私校验：仅含昵称、场次、时长，绝不暴露他人盈亏
 assert.strictEqual(report2026.companionship.topCompanions.length, 3)

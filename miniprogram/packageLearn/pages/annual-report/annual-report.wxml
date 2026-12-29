@@ -2,7 +2,7 @@
   <view wx:if="{{loading && !report}}" class="loading-box">正在展开手记…</view>
 
   <block wx:elif="{{report && !report.isEmpty}}">
-    <!-- 多年度卷册切换（有 2 个及以上自然年记录时自动浮现） -->
+    <!-- 多年度卷册切换（有 2 个及以上自然年记录时显示） -->
     <scroll-view scroll-x class="year-tabs" wx:if="{{availableYears.length > 1}}">
       <view class="year-tabs-inner">
         <view
@@ -15,202 +15,212 @@
       </view>
     </scroll-view>
 
-    <!-- 封面海报卡：午夜蓝墨 × 香槟金暗纹 -->
-    <view class="poster-hero">
-      <view class="poster-watermark">{{report.year}}</view>
+    <!-- 封面主卡：极简午夜蓝墨 + 四项核心荣誉数字 -->
+    <view class="cover-card">
+      <view class="cover-watermark">{{report.year}}</view>
 
-      <view class="poster-top">
-        <view class="poster-brand">
-          <text class="poster-dot"></text>
-          <text class="poster-eyebrow">STAXKIT · 年度手记</text>
-        </view>
-        <view class="privacy-pill {{hideNumbers ? 'is-masked' : ''}}" bindtap="onToggleHideNumbers">
+      <view class="cover-top">
+        <text class="cover-eyebrow">STAXKIT · 年度手记</text>
+        <view class="privacy-toggle {{hideNumbers ? 'is-masked' : ''}}" bindtap="onToggleHideNumbers">
           {{hideNumbers ? '已隐积分' : '隐去积分'}}
         </view>
       </view>
 
-      <view class="poster-title-group">
-        <view class="poster-year">{{report.year}} 桌边年鉴</view>
-        <view class="poster-sub">
-          <text wx:if="{{nickname}}">{{nickname}} · 这一年的同桌时光与理性复盘</text>
-          <text wx:else>这一年的同桌时光与理性复盘</text>
-        </view>
+      <view class="cover-title">{{report.year}} 桌边年鉴</view>
+      <view class="cover-sub">
+        <text wx:if="{{nickname}}">{{nickname}} · </text>
+        <text wx:if="{{report.companionship.uniqueFriendsCount > 0}}">全年共与 {{report.companionship.uniqueFriendsCount}} 位好友同席切磋</text>
+        <text wx:else>这一年的同桌时光与理性复盘</text>
       </view>
 
-      <view class="poster-metrics">
-        <view class="pm-cell">
-          <view class="pm-num">{{report.companionship.totalGames}}<text class="pm-unit">场</text></view>
-          <view class="pm-label">全年赴约</view>
+      <view class="cover-stats">
+        <view class="cs-item">
+          <view class="cs-num">{{report.companionship.totalGames}}<text class="cs-unit">场</text></view>
+          <view class="cs-label">全年赴约</view>
         </view>
-        <view class="pm-divider" wx:if="{{report.companionship.hasDuration}}"></view>
-        <view class="pm-cell" wx:if="{{report.companionship.hasDuration}}">
-          <view class="pm-num">{{report.companionship.totalHoursNum}}<text class="pm-unit">h</text></view>
-          <view class="pm-label">并肩同桌</view>
+        <view class="cs-item" wx:if="{{report.companionship.hasDuration}}">
+          <view class="cs-num">{{report.companionship.totalHoursNum}}<text class="cs-unit">h</text></view>
+          <view class="cs-label">同桌时长</view>
         </view>
-        <view class="pm-divider"></view>
-        <view class="pm-cell">
-          <view class="pm-num">{{report.companionship.activeMonths || 1}}<text class="pm-unit">个月</text></view>
-          <view class="pm-label">时间跨度</view>
+        <view class="cs-item">
+          <view class="cs-num">{{report.highlights.winRate}}<text class="cs-unit">%</text></view>
+          <view class="cs-label">全年胜率</view>
+        </view>
+        <view class="cs-item">
+          <view class="cs-num">{{report.highlights.mvpCount}}<text class="cs-unit">次</text></view>
+          <view class="cs-label">当场头名</view>
         </view>
       </view>
     </view>
 
-    <!-- 01 · 同桌印记 -->
-    <view class="editorial-card">
-      <view class="sec-head">
-        <view class="sec-head-left">
-          <text class="sec-index">01</text>
-          <text class="sec-title">同桌印记</text>
-        </view>
-        <text class="sec-caption">时节与老友</text>
+    <!-- 01 · 年度轨迹（12个月微缩柱图 + 上下半程走势） -->
+    <view class="clean-card">
+      <view class="card-header">
+        <text class="ch-no">01</text>
+        <text class="ch-title">年度轨迹</text>
+        <text class="ch-right">{{report.timeline.peakMonthText}}</text>
       </view>
 
-      <view class="kv-rows">
-        <view class="kv-row" wx:if="{{report.companionship.favoriteDayText}}">
-          <text class="kv-key">常聚夜晚</text>
-          <text class="kv-val">{{report.companionship.favoriteDayText}} · 场均 {{report.companionship.avgPlayers}} 人同席</text>
-        </view>
-        <view class="kv-row" wx:if="{{report.companionship.longestGame}}">
-          <text class="kv-key">最久一晚</text>
-          <text class="kv-val">{{report.companionship.longestGame.dateStr}} · 并肩 {{report.companionship.longestGame.durationText}}（{{report.companionship.longestGame.playerCount}} 人）</text>
+      <view class="month-chart">
+        <view class="mc-col" wx:for="{{report.timeline.monthlyBars}}" wx:key="month">
+          <view class="mc-track">
+            <view
+              class="mc-bar mc-bar--{{hideNumbers && item.tone !== 'empty' ? 'pos' : item.tone}}"
+              style="height: {{item.heightPct}}%;"
+            ></view>
+          </view>
+          <text class="mc-lbl">{{item.month}}</text>
         </view>
       </view>
 
-      <view class="podium-section" wx:if="{{report.companionship.topCompanions.length}}">
-        <view class="podium-label">同桌最多的老友</view>
-        <view class="podium-grid">
-          <view
-            class="podium-tile {{index === 0 ? 'is-first' : ''}}"
-            wx:for="{{report.companionship.topCompanions}}"
-            wx:key="openid"
-          >
-            <view class="podium-rank">TOP {{index + 1}}</view>
-            <view class="podium-name ellipsis">{{item.nickname}}</view>
-            <view class="podium-meta">同桌 {{item.games}} 场</view>
+      <view class="chart-caption">{{report.timeline.evolutionText}}</view>
+    </view>
+
+    <!-- 02 · 同桌印记（极简十字细线四宫格 + 同席老友） -->
+    <view class="clean-card">
+      <view class="card-header">
+        <text class="ch-no">02</text>
+        <text class="ch-title">同桌印记</text>
+        <text class="ch-right">场均 {{report.companionship.avgPlayers}} 人</text>
+      </view>
+
+      <view class="quad-grid">
+        <view class="quad-cell">
+          <view class="quad-lbl">常聚时日</view>
+          <view class="quad-val">{{report.companionship.favoriteDayText}}</view>
+        </view>
+        <view class="quad-cell">
+          <view class="quad-lbl">单手续航</view>
+          <view class="quad-val">{{report.companionship.hoursPerHandText}}</view>
+        </view>
+        <view class="quad-cell" wx:if="{{report.companionship.longestGame}}">
+          <view class="quad-lbl">最久一局</view>
+          <view class="quad-val">{{report.companionship.longestGame.durationText}}（{{report.companionship.longestGame.dateStr}}）</view>
+        </view>
+        <view class="quad-cell">
+          <view class="quad-lbl">{{report.companionship.latestNightLabel}}</view>
+          <view class="quad-val">{{report.companionship.latestNightText}}</view>
+        </view>
+      </view>
+
+      <view class="friends-block" wx:if="{{report.companionship.topCompanions.length}}">
+        <view class="friends-head">并肩最多的老友</view>
+        <view class="friends-row">
+          <view class="friend-item" wx:for="{{report.companionship.topCompanions}}" wx:key="openid">
+            <view class="friend-name ellipsis">{{item.nickname}}</view>
+            <view class="friend-sub">{{item.games}} 场<text wx:if="{{item.hoursText}}"> · {{item.hoursText}}</text></view>
           </view>
         </view>
       </view>
     </view>
 
-    <!-- 02 · 年度节奏与高光 -->
-    <view class="editorial-card">
-      <view class="sec-head">
-        <view class="sec-head-left">
-          <text class="sec-index">02</text>
-          <text class="sec-title">节奏与高光</text>
-        </view>
-        <text class="sec-caption">客观表现切片</text>
+    <!-- 03 · 高光与牌风（无嵌套色块，纯细线清单排版） -->
+    <view class="clean-card">
+      <view class="card-header">
+        <text class="ch-no">03</text>
+        <text class="ch-title">高光与牌风</text>
+        <text class="ch-right">{{report.highlights.wins}} 胜 {{report.highlights.losses}} 负</text>
       </view>
 
-      <view class="hero-stat-band">
-        <view class="hs-primary">
-          <view class="hs-overline">全年胜率</view>
-          <view class="hs-big-num">{{report.highlights.winRate}}<text class="hs-pct">%</text></view>
-          <view class="hs-sub">{{report.highlights.wins}} 胜 · {{report.highlights.losses}} 负<text wx:if="{{report.highlights.evens > 0}}"> · {{report.highlights.evens}} 平</text></view>
-        </view>
-
-        <view class="hs-secondary">
-          <view class="hs-overline">{{hideNumbers ? '年度状态' : '累计积分'}}</view>
+      <view class="summary-banner">
+        <view class="sb-left">
+          <view class="sb-lbl">{{hideNumbers ? '年度结语' : '全年累计积分'}}</view>
           <view
             wx:if="{{!hideNumbers}}"
-            class="hs-profit {{report.highlights.totalProfit > 0 ? 'is-gain' : report.highlights.totalProfit < 0 ? 'is-loss' : ''}}"
+            class="sb-num {{report.highlights.totalProfit > 0 ? 'is-gain' : report.highlights.totalProfit < 0 ? 'is-loss' : ''}}"
           >{{report.highlights.totalProfitStr}}</view>
-          <view wx:else class="hs-state-tag">{{report.highlights.maskedStateStr}}</view>
+          <view wx:else class="sb-masked">{{report.highlights.maskedStateStr}}</view>
+        </view>
+        <view class="sb-right">
+          <view class="sb-pill">场均 {{report.highlights.avgHandsNum}} 手</view>
+          <view class="sb-sub">{{report.highlights.lowHandRate}}% 场次 2 手内完赛</view>
         </view>
       </view>
 
-      <view class="ticket-card" wx:if="{{report.highlights.highlightGame}}">
-        <view class="ticket-bar"></view>
-        <view class="ticket-body">
-          <view class="ticket-top">
-            <text class="ticket-kind">{{report.highlights.highlightGame.kind}}</text>
-            <text class="ticket-date">{{report.highlights.highlightGame.dateStr}}</text>
+      <view class="clean-list">
+        <view class="cl-row" wx:if="{{report.highlights.highlightGame}}">
+          <view class="cl-left">
+            <view class="cl-title">{{report.highlights.highlightGame.kind}} · {{report.highlights.highlightGame.name}}</view>
+            <view class="cl-sub">{{report.highlights.highlightGame.metaText}}</view>
           </view>
-          <view class="ticket-main">
-            <text class="ticket-name ellipsis">{{report.highlights.highlightGame.name}}</text>
-            <text class="ticket-val" wx:if="{{!hideNumbers}}">{{report.highlights.highlightGame.valueText}}</text>
-            <text class="ticket-val is-masked" wx:else>{{report.highlights.highlightGame.maskedValueText}}</text>
-          </view>
-          <view class="ticket-meta" wx:if="{{report.highlights.highlightGame.metaText}}">{{report.highlights.highlightGame.metaText}}</view>
+          <view class="cl-val is-gain" wx:if="{{!hideNumbers}}">{{report.highlights.highlightGame.valueText}}</view>
+          <view class="cl-val is-tag" wx:else>{{report.highlights.highlightGame.maskedValueText}}</view>
         </view>
-      </view>
 
-      <view class="bento-pair">
-        <view class="bento-cell" wx:if="{{report.highlights.comfortZone}}">
-          <view class="bento-overline">最稳主场</view>
-          <view class="bento-main">{{report.highlights.comfortZone.label}}</view>
-          <view class="bento-sub">{{report.highlights.comfortZone.detail}}</view>
+        <view class="cl-row">
+          <view class="cl-left">
+            <view class="cl-title">高光时刻</view>
+            <view class="cl-sub">夺魁与逆风韧性统计</view>
+          </view>
+          <view class="cl-val is-tag">{{report.highlights.featLine}}</view>
         </view>
-        <view class="bento-cell">
-          <view class="bento-overline">年度节律</view>
-          <view class="bento-main">{{report.highlights.rhythmBadge}}</view>
-          <view class="bento-sub">真实记录提炼</view>
+
+        <view class="cl-row" wx:if="{{report.highlights.comfortZone}}">
+          <view class="cl-left">
+            <view class="cl-title">最稳舒适区</view>
+            <view class="cl-sub">{{report.highlights.comfortZone.label}}</view>
+          </view>
+          <view class="cl-val is-tag">{{report.highlights.comfortZone.detail}}</view>
         </view>
       </view>
     </view>
 
-    <!-- 03 · 理性复盘镜 -->
-    <view class="editorial-card">
-      <view class="sec-head">
-        <view class="sec-head-left">
-          <text class="sec-index">03</text>
-          <text class="sec-title">理性复盘镜</text>
-        </view>
-        <text class="sec-caption">结构与边界</text>
+    <!-- 04 · 理性复盘镜 -->
+    <view class="clean-card">
+      <view class="card-header">
+        <text class="ch-no">04</text>
+        <text class="ch-title">理性复盘</text>
+        <text class="ch-right">结构与抓手</text>
       </view>
 
-      <view class="margin-notes">
-        <view class="margin-note" wx:for="{{report.mirror}}" wx:key="tag">
-          <view class="mn-head">{{item.tag}}洞察</view>
-          <view class="mn-body">{{hideNumbers ? item.maskedText : item.text}}</view>
+      <view class="insight-rows">
+        <view class="ir-item" wx:for="{{report.mirror}}" wx:key="tag">
+          <text class="ir-lead">{{item.tag}}</text>
+          <text class="ir-text">{{hideNumbers ? item.maskedText : item.text}}</text>
         </view>
       </view>
     </view>
 
-    <!-- 04 · 终章：岁末一字（典藏宣纸签，双线宋版内框） -->
-    <view class="bookplate-outer" wx:if="{{report.annualWord}}">
-      <view class="bookplate-inner">
-        <view class="bp-eyebrow">终章 · {{report.year}} 岁末一字</view>
+    <!-- 05 · 终章：岁末一字（单线极简宣纸签，与首页每日一字一脉相承） -->
+    <view class="seal-card" wx:if="{{report.annualWord}}">
+      <view class="sc-eyebrow">{{report.year}} 岁末一字</view>
 
-        <view class="bp-word">{{report.annualWord.word}}</view>
-        <view class="bp-gold-line"></view>
+      <view class="sc-word">{{report.annualWord.word}}</view>
+      <view class="sc-divider"></view>
 
-        <view class="bp-verse">
-          <view class="bp-verse-line" wx:for="{{report.annualWord.verseLines}}" wx:key="*this">{{item}}</view>
-        </view>
+      <view class="sc-verse">
+        <view class="sc-verse-line" wx:for="{{report.annualWord.verseLines}}" wx:key="*this">{{item}}</view>
+      </view>
 
-        <view class="bp-hex-block" wx:if="{{report.annualWord.hexagram}}">
-          <view class="bp-glyph">
-            <view
-              wx:for="{{report.annualWord.hexagram.displayLines}}"
-              wx:key="pos"
-              class="bp-yao"
-            >
-              <block wx:if="{{item.yang}}">
-                <view class="bp-bar bp-bar--full"></view>
-              </block>
-              <block wx:else>
-                <view class="bp-bar bp-bar--half"></view>
-                <view class="bp-bar bp-bar--half"></view>
-              </block>
-            </view>
+      <view class="sc-hex" wx:if="{{report.annualWord.hexagram}}">
+        <view class="sc-glyph">
+          <view
+            wx:for="{{report.annualWord.hexagram.displayLines}}"
+            wx:key="pos"
+            class="sc-yao"
+          >
+            <block wx:if="{{item.yang}}">
+              <view class="sc-bar sc-bar--full"></view>
+            </block>
+            <block wx:else>
+              <view class="sc-bar sc-bar--half"></view>
+              <view class="sc-bar sc-bar--half"></view>
+            </block>
           </view>
-          <view class="bp-hex-title">{{report.annualWord.hexagram.name}}<text class="bp-hex-dot">·</text><text class="bp-hex-tag">{{report.annualWord.hexagram.tag}}</text></view>
-          <view class="bp-hex-maxim">{{report.annualWord.hexagram.sourceLabel}} · {{report.annualWord.hexagram.maxim}}</view>
         </view>
-
-        <view class="bp-reason">{{report.annualWord.reason}}</view>
+        <view class="sc-hex-name">{{report.annualWord.hexagram.name}} · {{report.annualWord.hexagram.tag}}</view>
+        <view class="sc-maxim">{{report.annualWord.hexagram.sourceLabel}} · {{report.annualWord.hexagram.maxim}}</view>
       </view>
+
+      <view class="sc-reason">{{report.annualWord.reason}}</view>
     </view>
 
-    <view class="footnote">牌是媒介，人才是主角 · StaxKit 娱乐积分年鉴</view>
+    <view class="footnote">Hold'em, held right. · StaxKit 娱乐积分年鉴</view>
   </block>
 
-  <view wx:else class="bookplate-outer empty-bookplate">
-    <view class="bookplate-inner">
-      <view class="bp-eyebrow">STAXKIT · 岁末手记</view>
-      <view class="bp-word" wx:if="{{report && report.annualWord}}">{{report.annualWord.word}}</view>
-      <view class="empty-desc">暂无本年度已结束记录，与好友同桌一场后即可在此翻阅年度手记。</view>
-    </view>
+  <view wx:else class="seal-card empty-seal">
+    <view class="sc-eyebrow">STAXKIT · 岁末手记</view>
+    <view class="sc-word" wx:if="{{report && report.annualWord}}">{{report.annualWord.word}}</view>
+    <view class="empty-desc">暂无本年度已结束记录，与好友同桌一场后即可在此翻阅年度手记。</view>
   </view>
 </view>
