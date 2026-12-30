@@ -9,14 +9,19 @@
 
   <view class="form-panel">
     <view class="field">
-      <view class="field-label">记录名称</view>
-      <input
-        class="text-input"
-        value="{{name}}"
-        maxlength="{{maxNameLength}}"
-        bindinput="onNameInput"
-        bindblur="onNameBlur"
-      />
+      <view class="field-head">
+        <view class="field-label">记录标签</view>
+        <view class="field-caption name-preview ellipsis">{{name}}</view>
+      </view>
+      <view class="tag-control">
+        <view
+          wx:for="{{nameTags}}"
+          wx:key="*this"
+          class="preset-item {{nameTagIndex === index ? 'preset-item--active' : ''}}"
+          data-index="{{index}}"
+          bindtap="onNameTagTap"
+        >{{item}}</view>
+      </view>
     </view>
 
     <view class="field">

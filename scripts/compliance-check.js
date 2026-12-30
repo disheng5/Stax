@@ -60,7 +60,7 @@ const ALLOW = [
   { file: 'miniprogram/packageLearn/pages/about/about.wxml', contexts: ['严禁用于任何形式的赌博活动'] },
   { file: 'miniprogram/utils/game-name.js', contexts: ['虚拟\\s*筹码\\s*买卖'] },
   { file: 'cloudfunctions/createGame/game-name.js', contexts: ['虚拟\\s*筹码\\s*买卖'] },
-  { file: 'tests/game-name.test.js', contexts: ['今晚赢钱', '!/(聚会|交友|社交|赌|牌|筹码'] },
+  { file: 'tests/game-name.test.js', contexts: ['今晚赢钱', '!/(聚会|交友|社交'] },
   { file: 'tests/daily-word.test.js', contexts: ["'大吉'", "'大凶'", "'算卦'", "'占卜'", "'财运'", "'牌运'"] },
   { file: 'scripts/gen-images.js', contexts: ['圆形=筹码', '中央筹码', '三个筹码叠加'] },
   { file: 'tests/learn-tools.test.js', contexts: ['FORBIDDEN_32_RE'] }

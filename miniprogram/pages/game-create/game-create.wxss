@@ -103,6 +103,22 @@
   font-weight: 600;
 }
 
+.name-preview {
+  max-width: 420rpx;
+  color: var(--table-green);
+  font-size: 22rpx;
+  font-weight: 600;
+}
+
+.tag-control {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8rpx;
+  padding: 6rpx;
+  border-radius: var(--radius-sm);
+  background: #eef2f7;
+}
+
 .preset-control {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

@@ -30,11 +30,11 @@
       </view>
     </view>
 
-    <!-- 年度手记常驻归档书签 -->
+    <!-- 年度回顾常驻归档书签 -->
     <view class="annual-archive-bar" wx:if="{{annualArchive.show}}" bindtap="onOpenAnnualArchive">
       <view class="annual-archive-left">
         <text class="annual-archive-tag">岁末卷</text>
-        <text class="annual-archive-title">年度手记</text>
+        <text class="annual-archive-title">年度回顾</text>
       </view>
       <text class="annual-archive-meta">{{annualArchive.label}} ›</text>
     </view>

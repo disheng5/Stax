@@ -11,16 +11,16 @@ assert.strictEqual(
 )
 // 默认名带日期后缀
 const jan15 = new Date('2025-01-15T20:00:00')
-assert.strictEqual(clientPolicy.buildDefaultGameName('小明', 0, jan15), '小明的娱乐手账（01-15）')
-assert.strictEqual(clientPolicy.buildDefaultGameName('小明', 1, jan15), '小明的好运记录（01-15）')
+assert.strictEqual(clientPolicy.buildDefaultGameName('小明', 0, jan15), '小明的常规记录（01-15）')
+assert.strictEqual(clientPolicy.buildDefaultGameName('小明', 1, jan15), '小明的周末记录（01-15）')
 assert.ok(Array.from(clientPolicy.buildDefaultGameName('非常长的昵称'.repeat(10), 1)).length <= 40)
 assert.ok(
   clientPolicy.DEFAULT_NAME_IDEAS.every(
     idea =>
       !clientPolicy.hasRiskyGameName(idea) &&
-      !/(聚会|交友|社交|赌|牌|筹码|输|赢|盲|对局|约局)/.test(idea)
+      !/(聚会|交友|社交|手账|小记|趣记|手记|笔记|日记|赌|牌|筹码|输|赢|盲|对局|约局)/.test(idea)
   ),
-  '默认名称应简短、中性，不使用牌面或社交风险表述'
+  '默认名称应为纯工具统计标签，不使用笔记/手账或社交风险表述'
 )
 
 ;[
@@ -32,8 +32,10 @@ assert.ok(
 })
 assert.strictEqual(clientPolicy.recoverLegacyNickname('小明的娱乐手账'), '小明')
 assert.strictEqual(clientPolicy.recoverLegacyNickname('小明的娱乐手账（07-12）'), '小明')
+assert.strictEqual(clientPolicy.recoverLegacyNickname('小明的常规记录（01-15）'), '小明')
 assert.strictEqual(cloudPolicy.recoverLegacyNickname('小明的好运记录'), '小明')
 assert.strictEqual(cloudPolicy.recoverLegacyNickname('小明的好运记录（01-15）'), '小明')
+assert.strictEqual(cloudPolicy.recoverLegacyNickname('小明的周末记录（01-15）'), '小明')
 
 ;['周末朋友局', '自定义的神秘故事'].forEach(name => {
   assert.strictEqual(clientPolicy.recoverLegacyNickname(name), '', `不应猜测自定义名称：${name}`)

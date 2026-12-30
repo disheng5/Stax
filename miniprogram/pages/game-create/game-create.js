@@ -2,6 +2,7 @@
 const { isMeaningfulNickname, readLocalProfile } = require('../../utils/user.js')
 const {
   MAX_GAME_NAME_LENGTH,
+  DEFAULT_NAME_IDEAS,
   buildDefaultGameName,
   hasRiskyGameName,
   normalizeGameName
@@ -23,9 +24,18 @@ function findPresetIndex(buyIn, smallBlind, bigBlind) {
   )
 }
 
+function pickDefaultTagIndex(now = new Date()) {
+  const day = now.getDay()
+  if (day === 0 || day === 6) return 1 // 周末记录
+  if (now.getHours() >= 18) return 2 // 晚间记录
+  return 0 // 常规记录
+}
+
 Page({
   data: {
     name: '',
+    nameTags: DEFAULT_NAME_IDEAS,
+    nameTagIndex: 0,
     buyIn: 500,
     smallBlind: 5,
     bigBlind: 5,
@@ -57,8 +67,17 @@ Page({
     const bigBlind = positive(saved.bigBlind, Number(def.bb) || 5)
     const scoreRatio = positive(saved.scoreRatio, Number(app.globalData.defaultScoreRatio) || 1)
     const ratioIndex = this.data.ratioOptions.indexOf(scoreRatio)
+    const tagIdx =
+      Number.isInteger(saved.nameTagIndex) &&
+      saved.nameTagIndex >= 0 &&
+      saved.nameTagIndex < DEFAULT_NAME_IDEAS.length
+        ? saved.nameTagIndex
+        : pickDefaultTagIndex()
+    this._hostNickname = nickname
+    this._usedFallbackHost = !isMeaningfulNickname(nickname)
     this.setData({
-      name: buildDefaultGameName(nickname),
+      nameTagIndex: tagIdx,
+      name: buildDefaultGameName(nickname, tagIdx),
       buyIn,
       smallBlind,
       bigBlind,
@@ -70,12 +89,14 @@ Page({
     })
   },
 
-  onNameInput(e) {
-    this.setData({ name: e.detail.value })
-  },
-  onNameBlur(e) {
-    const name = normalizeGameName(e.detail.value)
-    if (name && !hasRiskyGameName(name)) this.setData({ name })
+  onNameTagTap(e) {
+    const index = Number(e.currentTarget.dataset.index)
+    if (!Number.isInteger(index) || index < 0 || index >= DEFAULT_NAME_IDEAS.length) return
+    this._usedFallbackHost = !isMeaningfulNickname(this._hostNickname)
+    this.setData({
+      nameTagIndex: index,
+      name: buildDefaultGameName(this._hostNickname, index)
+    })
   },
   onBuyInInput(e) {
     this.setData({ buyIn: Number(e.detail.value) || 0, presetIndex: -1 })
@@ -140,7 +161,8 @@ Page({
       bigBlind: Number(this.data.bigBlind),
       blindUpMinutes: Number(this.data.blindUpMinutes),
       playerOpsShared: this.data.playerOpsShared,
-      scoreRatio: Number(this.data.scoreRatio) || 1
+      scoreRatio: Number(this.data.scoreRatio) || 1,
+      nameTagIndex: this.data.nameTagIndex
     }
     try {
       await app.globalData.openidReady
@@ -161,7 +183,14 @@ Page({
         profile = completed.profile
       }
       if (this._unloaded) return
-      const payload = { name: normalizedName, ...settings }
+      let finalName = normalizedName
+      if (this._usedFallbackHost && isMeaningfulNickname(profile.nickname)) {
+        this._hostNickname = profile.nickname
+        this._usedFallbackHost = false
+        finalName = buildDefaultGameName(profile.nickname, this.data.nameTagIndex)
+        this.setData({ name: finalName })
+      }
+      const payload = { name: finalName, ...settings }
       const signature = JSON.stringify([openid, payload])
       if (this._createRequest?.signature !== signature) {
         this._createRequest = { signature, operationId: createOperationId('create') }

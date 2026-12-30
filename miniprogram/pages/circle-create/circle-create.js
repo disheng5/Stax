@@ -1,41 +1,66 @@
 const CIRCLE_NAMES = [
-  '江湖夜雨',
-  '风林火山',
-  '月下切磋',
-  '长亭短打',
-  '竹林七贤',
-  '梅花三弄',
-  '醉卧沙场',
-  '华山论剑',
   '清风明月',
-  '卧虎藏龙',
   '高山流水',
+  '云淡风轻',
+  '春和景明',
+  '静水深流',
+  '朗月清风',
+  '竹林清风',
   '烟雨江南',
-  '松下问童',
-  '沧海一粟',
-  '浮生若梦',
   '踏雪寻梅',
-  '临风把盏',
   '听雨楼台',
-  '对弈青山',
-  '煮酒论道'
+  '松风竹露',
+  '晴空万里'
 ]
 
-Page({
-  data: { name: '', submitting: false },
+const BATCH_SIZE = 6
 
-  onLoad() {
-    this.setData({ name: CIRCLE_NAMES[Math.floor(Math.random() * CIRCLE_NAMES.length)] })
+function sliceBatch(batchIdx) {
+  const start = (batchIdx * BATCH_SIZE) % CIRCLE_NAMES.length
+  const out = []
+  for (let i = 0; i < BATCH_SIZE; i++) {
+    out.push(CIRCLE_NAMES[(start + i) % CIRCLE_NAMES.length])
+  }
+  return out
+}
+
+Page({
+  data: {
+    name: CIRCLE_NAMES[0],
+    options: sliceBatch(0),
+    batchIdx: 0,
+    submitting: false
   },
 
-  onNameInput(e) {
-    this.setData({ name: e.detail.value })
+  onLoad() {
+    const batchIdx = Math.floor(Math.random() * 2)
+    const options = sliceBatch(batchIdx)
+    this.setData({
+      batchIdx,
+      options,
+      name: options[0]
+    })
+  },
+
+  onPickName(e) {
+    const picked = e.currentTarget.dataset.name
+    if (picked) this.setData({ name: picked })
+  },
+
+  onShuffleBatch() {
+    const batchIdx = (this.data.batchIdx + 1) % 2
+    const options = sliceBatch(batchIdx)
+    this.setData({
+      batchIdx,
+      options,
+      name: options[0]
+    })
   },
 
   async onCreate() {
     const name = (this.data.name || '').trim()
     if (!name || name.length > 12) {
-      wx.showToast({ title: '积分榜名称 1-12 个字', icon: 'none' })
+      wx.showToast({ title: '请选择积分榜名称', icon: 'none' })
       return
     }
     this.setData({ submitting: true })
@@ -45,11 +70,14 @@ Page({
         wx.showToast({ title: '创建成功' })
         wx.redirectTo({ url: '/pages/circle-detail/circle-detail?id=' + res.result.circleId })
       } else {
-        wx.showToast({ title: require('../../utils/errors.js').errorMessage(res.result?.error), icon: 'none' })
+        wx.showToast({
+          title: require('../../utils/errors.js').errorMessage(res.result?.error),
+          icon: 'none'
+        })
       }
     } catch (err) {
       console.error('[createCircle]', err)
-      wx.showToast({ title: '网络异常，请确认云函数已部署', icon: 'none' })
+      wx.showToast({ title: '网络异常，请稍后重试', icon: 'none' })
     } finally {
       this.setData({ submitting: false })
     }

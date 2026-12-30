@@ -18,7 +18,7 @@
   <view class="annual-strip" wx:if="{{annualBanner.show}}" bindtap="onOpenAnnualReport">
     <view class="annual-strip-left">
       <text class="annual-strip-badge">岁末卷</text>
-      <text class="annual-strip-text">{{annualBanner.year}} 年度手记 · 这一年同桌 {{annualBanner.games}} 场</text>
+      <text class="annual-strip-text">{{annualBanner.year}} 年度回顾 · 这一年同桌 {{annualBanner.games}} 场</text>
     </view>
     <text class="annual-strip-arrow">启封 ›</text>
   </view>
@@ -115,12 +115,12 @@
 
   <view class="word-popup" wx:if="{{showAnnualInvite && !showWordPopup}}" catchtap="onDismissAnnualInvite">
     <view class="annual-invite-card" catchtap="noop">
-      <view class="annual-invite-eyebrow">STAXKIT · 岁末手记</view>
+      <view class="annual-invite-eyebrow">STAXKIT · 年度回顾</view>
       <view class="annual-invite-year">{{annualBanner.year}} 卷</view>
       <view class="wp-divider"></view>
-      <view class="annual-invite-desc">这一年同桌 {{annualBanner.games}} 场，为你留存了一份年度复盘与岁末一字。</view>
+      <view class="annual-invite-desc">这一年同桌 {{annualBanner.games}} 场，为你整理了一份年度数据回顾与岁末一字。</view>
       <view class="annual-invite-actions">
-        <view class="annual-invite-btn" catchtap="onOpenAnnualReport">翻阅手记</view>
+        <view class="annual-invite-btn" catchtap="onOpenAnnualReport">查看回顾</view>
         <view class="annual-invite-later" catchtap="onDismissAnnualInvite">稍后再看</view>
       </view>
     </view>

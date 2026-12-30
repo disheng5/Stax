@@ -38,7 +38,7 @@
     ></view>
   </view>
 
-  <view wx:if="{{loading && !report}}" class="story-loading">正在启封年度手记…</view>
+  <view wx:if="{{loading && !report}}" class="story-loading">正在加载年度回顾…</view>
 
   <swiper
     wx:elif="{{report && !report.isEmpty}}"
@@ -387,7 +387,7 @@
 
           <view class="finale-actions anim-3">
             <view class="fa-ghost" bindtap="onReplayFirst">重看首屏 ↺</view>
-            <button class="fa-share" open-type="share">分享给牌友</button>
+            <button class="fa-share" open-type="share">推荐工具</button>
           </view>
           <view class="finale-tip anim-3">可直接截屏保存上方年度藏书签（点右上角可切换隐去积分）</view>
         </view>
@@ -400,10 +400,10 @@
     <view class="poster-card">
       <view class="poster-inner-frame">
         <view class="pc-head">
-          <text class="pc-brand">STAXKIT · 岁末手记</text>
+          <text class="pc-brand">STAXKIT · 年度回顾</text>
         </view>
         <view class="pc-word" wx:if="{{report && report.annualWord}}">{{report.annualWord.word}}</view>
-        <view class="pc-reason">暂无本年度已结束记录，与好友同桌一场后即可在此启封你的年度手记。</view>
+        <view class="pc-reason">暂无本年度已结束记录，完成一场记录后即可在此查看你的年度回顾。</view>
       </view>
     </view>
   </view>
