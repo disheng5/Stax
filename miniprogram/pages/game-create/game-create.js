@@ -24,18 +24,27 @@ function findPresetIndex(buyIn, smallBlind, bigBlind) {
   )
 }
 
-function pickDefaultTagIndex(now = new Date()) {
-  const day = now.getDay()
-  if (day === 0 || day === 6) return 1 // 周末记录
-  if (now.getHours() >= 18) return 2 // 晚间记录
-  return 0 // 常规记录
+function buildShuffledDeck(excludeIndex = -1) {
+  const deck = Array.from({ length: DEFAULT_NAME_IDEAS.length }, (_, i) => i)
+  for (let i = deck.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1))
+    const tmp = deck[i]
+    deck[i] = deck[j]
+    deck[j] = tmp
+  }
+  if (deck.length > 1 && deck[0] === excludeIndex) {
+    const swapIdx = 1 + Math.floor(Math.random() * (deck.length - 1))
+    const tmp = deck[0]
+    deck[0] = deck[swapIdx]
+    deck[swapIdx] = tmp
+  }
+  return deck
 }
 
 Page({
   data: {
     name: '',
-    nameTags: DEFAULT_NAME_IDEAS,
-    nameTagIndex: 0,
+    rollDeg: 0,
     buyIn: 500,
     smallBlind: 5,
     bigBlind: 5,
@@ -67,17 +76,15 @@ Page({
     const bigBlind = positive(saved.bigBlind, Number(def.bb) || 5)
     const scoreRatio = positive(saved.scoreRatio, Number(app.globalData.defaultScoreRatio) || 1)
     const ratioIndex = this.data.ratioOptions.indexOf(scoreRatio)
-    const tagIdx =
-      Number.isInteger(saved.nameTagIndex) &&
-      saved.nameTagIndex >= 0 &&
-      saved.nameTagIndex < DEFAULT_NAME_IDEAS.length
-        ? saved.nameTagIndex
-        : pickDefaultTagIndex()
+
+    this._deck = buildShuffledDeck()
+    this._deckPos = 0
+    this._currentIdeaIdx = this._deck[0]
     this._hostNickname = nickname
     this._usedFallbackHost = !isMeaningfulNickname(nickname)
+
     this.setData({
-      nameTagIndex: tagIdx,
-      name: buildDefaultGameName(nickname, tagIdx),
+      name: buildDefaultGameName(nickname, this._currentIdeaIdx),
       buyIn,
       smallBlind,
       bigBlind,
@@ -89,15 +96,35 @@ Page({
     })
   },
 
-  onNameTagTap(e) {
-    const index = Number(e.currentTarget.dataset.index)
-    if (!Number.isInteger(index) || index < 0 || index >= DEFAULT_NAME_IDEAS.length) return
-    this._usedFallbackHost = !isMeaningfulNickname(this._hostNickname)
+  onRollName() {
+    if (!Array.isArray(this._deck) || !this._deck.length) {
+      this._deck = buildShuffledDeck(this._currentIdeaIdx)
+      this._deckPos = 0
+    } else {
+      this._deckPos++
+      if (this._deckPos >= this._deck.length) {
+        this._deck = buildShuffledDeck(this._currentIdeaIdx)
+        this._deckPos = 0
+      }
+    }
+    this._currentIdeaIdx = this._deck[this._deckPos]
+    const profile = readLocalProfile(app.globalData.openid) || {}
+    const latestNick = profile.nickname || app.globalData.userDoc?.nickname || this._hostNickname || ''
+    this._hostNickname = latestNick
+    this._usedFallbackHost = !isMeaningfulNickname(latestNick)
+
+    if (typeof wx !== 'undefined' && typeof wx.vibrateShort === 'function') {
+      try {
+        wx.vibrateShort({ type: 'light' })
+      } catch (_) {}
+    }
+
     this.setData({
-      nameTagIndex: index,
-      name: buildDefaultGameName(this._hostNickname, index)
+      name: buildDefaultGameName(latestNick, this._currentIdeaIdx),
+      rollDeg: (this.data.rollDeg || 0) + 360
     })
   },
+
   onBuyInInput(e) {
     this.setData({ buyIn: Number(e.detail.value) || 0, presetIndex: -1 })
   },
@@ -132,9 +159,9 @@ Page({
 
   async onSubmit() {
     if (this.data.submitting) return
-    const rawName = this.data.name.trim()
+    const rawName = (this.data.name || '').trim()
     if (!rawName) {
-      wx.showToast({ title: '请填写记录名', icon: 'none' })
+      wx.showToast({ title: '请先生成记录名称', icon: 'none' })
       return
     }
     if (hasRiskyGameName(rawName)) {
@@ -161,8 +188,7 @@ Page({
       bigBlind: Number(this.data.bigBlind),
       blindUpMinutes: Number(this.data.blindUpMinutes),
       playerOpsShared: this.data.playerOpsShared,
-      scoreRatio: Number(this.data.scoreRatio) || 1,
-      nameTagIndex: this.data.nameTagIndex
+      scoreRatio: Number(this.data.scoreRatio) || 1
     }
     try {
       await app.globalData.openidReady
@@ -187,7 +213,7 @@ Page({
       if (this._usedFallbackHost && isMeaningfulNickname(profile.nickname)) {
         this._hostNickname = profile.nickname
         this._usedFallbackHost = false
-        finalName = buildDefaultGameName(profile.nickname, this.data.nameTagIndex)
+        finalName = buildDefaultGameName(profile.nickname, this._currentIdeaIdx)
         this.setData({ name: finalName })
       }
       const payload = { name: finalName, ...settings }
@@ -212,7 +238,6 @@ Page({
 
       let res = await create(profile)
       if (res.result && res.result.error === 'PROFILE_REQUIRED') {
-        // 仅在旧资料异常时多一次请求；正常创建路径没有额外开销。
         await app.refreshCurrentUser({ force: true }).catch(() => null)
         profile = readLocalProfile(app.globalData.openid)
         if (isMeaningfulNickname(profile.nickname)) res = await create(profile)

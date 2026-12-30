@@ -156,6 +156,17 @@ async function frontend() {
   const next = page()
   assert.strictEqual(next.data.buyIn, 1000)
   assert.strictEqual(next.data.bigBlind, 10)
+  const rolled = new Set([next.data.name])
+  let prevName = next.data.name
+  for (let i = 1; i < 24; i++) {
+    next.onRollName()
+    assert.notStrictEqual(next.data.name, prevName, '连续点击换一个不应出现相邻重名')
+    rolled.add(next.data.name)
+    prevName = next.data.name
+  }
+  assert.strictEqual(rolled.size, 24, '洗牌轮换应完整遍历全部 24 组随机名不重样')
+  next.onRollName()
+  assert.notStrictEqual(next.data.name, prevName, '新一轮重洗首项也不应与上一轮末项重复')
 
   delete storage.user_profile
   let resolveSheet

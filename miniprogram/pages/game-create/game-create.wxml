@@ -9,18 +9,13 @@
 
   <view class="form-panel">
     <view class="field">
-      <view class="field-head">
-        <view class="field-label">记录标签</view>
-        <view class="field-caption name-preview ellipsis">{{name}}</view>
-      </view>
-      <view class="tag-control">
-        <view
-          wx:for="{{nameTags}}"
-          wx:key="*this"
-          class="preset-item {{nameTagIndex === index ? 'preset-item--active' : ''}}"
-          data-index="{{index}}"
-          bindtap="onNameTagTap"
-        >{{item}}</view>
+      <view class="field-label">记录名称</view>
+      <view class="random-name-box" bindtap="onRollName">
+        <text class="random-name-text ellipsis">{{name}}</text>
+        <view class="roll-btn">
+          <text class="roll-icon" style="transform: rotate({{rollDeg}}deg);">↻</text>
+          <text>换一个</text>
+        </view>
       </view>
     </view>
 
